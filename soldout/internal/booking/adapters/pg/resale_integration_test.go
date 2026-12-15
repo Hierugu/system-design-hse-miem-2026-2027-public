@@ -57,6 +57,16 @@ func TestResaleEntryAndReservation(t *testing.T) {
 	t.Run("общая квота", func(t *testing.T) { testSharedQuota(t, ctx, pool) })
 	t.Run("отказ, повторы и лимит", func(t *testing.T) { testResalePaymentOutcomes(t, ctx, pool) })
 	t.Run("восстановление после списания", func(t *testing.T) { testResaleCrash(t, ctx, pool, url) })
+	t.Run("миграция оплаты и замены из 0023", func(t *testing.T) {
+		var order, purchase uuid.UUID
+		if err := pool.QueryRow(ctx, "SELECT order_id,resale_purchase_id FROM tickets WHERE id=$1", legacy.replacement).Scan(&order, &purchase); err != nil || order != legacy.order || purchase != legacy.purchase {
+			t.Fatalf("происхождение: %v %v %v", order, purchase, err)
+		}
+		var primary, secondary int64
+		if err := pool.QueryRow(ctx, "SELECT a.amount_minor,b.amount_minor FROM payments a,payments b WHERE a.order_id=$1 AND NOT a.resale AND b.order_id=$2 AND b.resale", legacy.order, legacy.purchase).Scan(&primary, &secondary); err != nil || primary != 24690 || secondary != 9000 {
+			t.Fatalf("суммы: %d %d %v", primary, secondary, err)
+		}
+	})
 	t.Run("миграция билета из lesson-5", func(t *testing.T) {
 		var owner uuid.UUID
 		var face, limit int64
@@ -247,10 +257,9 @@ func TestResaleEntryAndReservation(t *testing.T) {
 	})
 }
 
-type legacyTicket struct{ id, owner uuid.UUID }
+type legacyTicket struct{ id, owner, order, purchase, replacement uuid.UUID }
 
-// Заполняем предыдущую схему первичной покупкой двух мест за 246,90 ₽.
-func makeLegacyTicket(t *testing.T, ctx context.Context, url string, pool *db.Pool) legacyTicket {
+func migrateBefore(t *testing.T, ctx context.Context, url, firstExcluded string) {
 	t.Helper()
 	previous := fstest.MapFS{}
 	files, err := fs.Glob(migrations.FS, "*.sql")
@@ -258,7 +267,7 @@ func makeLegacyTicket(t *testing.T, ctx context.Context, url string, pool *db.Po
 		t.Fatal(err)
 	}
 	for _, name := range files {
-		if name >= "0022" {
+		if name >= firstExcluded {
 			continue
 		}
 		data, err := migrations.FS.ReadFile(name)
@@ -270,7 +279,13 @@ func makeLegacyTicket(t *testing.T, ctx context.Context, url string, pool *db.Po
 	if err = db.MigrateFS(ctx, url, previous, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err = db.Seed(ctx, pool, 3000, nil); err != nil {
+}
+
+// Первичные билеты создаются в схеме lesson-5, перепродажа второго места — в схеме 0023.
+func makeLegacyTicket(t *testing.T, ctx context.Context, url string, pool *db.Pool) legacyTicket {
+	t.Helper()
+	migrateBefore(t, ctx, url, "0022")
+	if err := db.Seed(ctx, pool, 3000, nil); err != nil {
 		t.Fatal(err)
 	}
 	event := uuid.MustParse("10000000-0000-4000-8000-000000000001")
@@ -286,8 +301,26 @@ func makeLegacyTicket(t *testing.T, ctx context.Context, url string, pool *db.Po
 		}
 	}
 	ticket := uuid.New()
-	if _, err = pool.Exec(ctx, `INSERT INTO tickets(id,order_id,event_id,seat_id,code) VALUES ($1,$2,$3,1,'legacy-1'),(gen_random_uuid(),$2,$3,2,'legacy-2')`, ticket, orderID, event); err != nil {
+	if _, err := pool.Exec(ctx, `INSERT INTO tickets(id,order_id,event_id,seat_id,code) VALUES ($1,$2,$3,1,'legacy-1'),(gen_random_uuid(),$2,$3,2,'legacy-2')`, ticket, orderID, event); err != nil {
 		t.Fatal(err)
 	}
-	return legacyTicket{id: ticket, owner: owner}
+	migrateBefore(t, ctx, url+"&soldout.resale_limit=7", "0024")
+	exec := func(query string, args ...any) {
+		t.Helper()
+		if _, err := pool.Exec(ctx, query, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	purchase, replacement, buyer := uuid.New(), uuid.New(), uuid.New()
+	exec("INSERT INTO payments (id,order_id,status,psp_ref,idempotency_key) VALUES(gen_random_uuid(),$1,'succeeded','primary-ref','legacy-primary'),(gen_random_uuid(),$2,'succeeded','resale-ref',$3)", orderID, purchase, "resale:"+purchase.String())
+	exec("INSERT INTO resale_psp_ledger VALUES($1,9000,true,'resale-ref','')", purchase)
+	exec(`WITH prev AS (UPDATE tickets SET revoked_at=now() WHERE order_id=$1 AND seat_id=2 RETURNING *)
+ INSERT INTO tickets(id,order_id,event_id,seat_id,owner_id,face_value_minor,transfer_limit,transfer_no,code,previous_ticket_id)
+ SELECT $2,$3,event_id,seat_id,$4,face_value_minor,transfer_limit,1,'legacy-new',id FROM prev`, orderID, replacement, purchase, buyer)
+	exec(`WITH listing AS (
+ INSERT INTO resale_listings(id,ticket_id,price_minor,closed)
+ SELECT gen_random_uuid(),previous_ticket_id,9000,true FROM tickets WHERE id=$1 RETURNING id)
+ INSERT INTO resale_purchases(id,listing_id,event_id,seller_id,buyer_id,price_minor,status,new_ticket_id)
+ SELECT $2,id,$3,$4,$5,9000,'completed',$1 FROM listing`, replacement, purchase, event, owner, buyer)
+	return legacyTicket{id: ticket, owner: owner, order: orderID, purchase: purchase, replacement: replacement}
 }
