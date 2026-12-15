@@ -89,7 +89,7 @@ func (s *Resale) settle(ctx context.Context, p purchase) (api.ResalePayment, err
 	if p.Status != "pending" {
 		return p.ResalePayment, nil
 	}
-	charge, err := s.payments.Charge(ctx, api.ChargeRequest{OrderID: p.ID, UserID: p.buyer, AmountMinor: p.price, IdempotencyKey: "resale:" + p.ID.String()})
+	charge, err := s.payments.Charge(ctx, api.ChargeRequest{Resale: true, OrderID: p.ID, UserID: p.buyer, AmountMinor: p.price, IdempotencyKey: "resale:" + p.ID.String()})
 	if err != nil {
 		return p.ResalePayment, err
 	}

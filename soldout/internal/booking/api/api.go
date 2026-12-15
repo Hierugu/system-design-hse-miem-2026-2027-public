@@ -163,6 +163,7 @@ type PaymentGateway interface {
 
 // ChargeRequest — запрос на списание.
 type ChargeRequest struct {
+	Resale         bool
 	OrderID        uuid.UUID
 	UserID         uuid.UUID
 	AmountMinor    int64

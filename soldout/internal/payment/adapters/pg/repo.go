@@ -24,9 +24,9 @@ func New(d db.DBTX) *Repo { return &Repo{db: d} }
 // Insert — сохранить платёж.
 func (r *Repo) Insert(ctx context.Context, p domain.Payment) error {
 	_, err := r.db.Exec(ctx, `/* payment.insert */
-		INSERT INTO payments (id, order_id, status, psp_ref, idempotency_key, created_at) VALUES ($1, $2, $3, $4, $5, $6)`,
-		p.ID, p.OrderID, p.Status, nullable(p.PSPRef), p.IdempotencyKey, p.CreatedAt)
-	if db.IsUniqueViolation(err, "payments_idempotency_key_key") {
+		INSERT INTO payments (id, order_id, status, psp_ref, idempotency_key, created_at, resale, amount_minor) VALUES ($1, $2, $3, $4, $5, $6,$7,$8)`,
+		p.ID, p.OrderID, p.Status, nullable(p.PSPRef), p.IdempotencyKey, p.CreatedAt, p.Resale, p.AmountMinor)
+	if db.IsUniqueViolation(err, "payments_scoped_key") {
 		return app.ErrDuplicateKey
 	}
 	if err != nil {
@@ -35,12 +35,12 @@ func (r *Repo) Insert(ctx context.Context, p domain.Payment) error {
 	return nil
 }
 
-const cols = "id, order_id, status, coalesce(psp_ref, ''), idempotency_key, created_at"
+const cols = "id, order_id, status, coalesce(psp_ref, ''), idempotency_key, created_at,resale,amount_minor"
 
-func (r *Repo) get(ctx context.Context, name, where string, arg any) (domain.Payment, error) {
+func (r *Repo) get(ctx context.Context, name, where string, args ...any) (domain.Payment, error) {
 	var p domain.Payment
-	err := r.db.QueryRow(ctx, fmt.Sprintf("/* %s */ SELECT %s FROM payments WHERE %s ORDER BY created_at DESC LIMIT 1", name, cols, where), arg).
-		Scan(&p.ID, &p.OrderID, &p.Status, &p.PSPRef, &p.IdempotencyKey, &p.CreatedAt)
+	err := r.db.QueryRow(ctx, fmt.Sprintf("/* %s */ SELECT %s FROM payments WHERE %s ORDER BY created_at DESC LIMIT 1", name, cols, where), args...).
+		Scan(&p.ID, &p.OrderID, &p.Status, &p.PSPRef, &p.IdempotencyKey, &p.CreatedAt, &p.Resale, &p.AmountMinor)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return p, api.ErrNotFound
 	}
@@ -51,8 +51,8 @@ func (r *Repo) get(ctx context.Context, name, where string, arg any) (domain.Pay
 }
 
 // GetByKey — платёж по ключу идемпотентности.
-func (r *Repo) GetByKey(ctx context.Context, key string) (domain.Payment, error) {
-	return r.get(ctx, "payment.get_by_key", "idempotency_key = $1", key)
+func (r *Repo) GetByKey(ctx context.Context, key string, resale bool) (domain.Payment, error) {
+	return r.get(ctx, "payment.get_by_key", "idempotency_key = $1 AND resale = $2", key, resale)
 }
 
 // GetByOrder — последний платёж заказа.
