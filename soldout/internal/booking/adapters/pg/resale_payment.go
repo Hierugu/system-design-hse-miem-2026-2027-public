@@ -32,6 +32,11 @@ func loadPurchase(ctx context.Context, q db.DBTX, id uuid.UUID) (purchase, error
 	return p, err
 }
 
+func (s *Resale) Purchase(ctx context.Context, id uuid.UUID) (api.ResalePayment, error) {
+	p, err := loadPurchase(ctx, s.pool, id)
+	return p.ResalePayment, err
+}
+
 func (s *Resale) PaymentStatus(ctx context.Context, ticket, listing, id uuid.UUID) (api.ResalePayment, error) {
 	p, err := loadPurchase(ctx, s.pool, id)
 	if err == nil && (p.ticket != ticket || p.listing != listing) {
@@ -128,11 +133,11 @@ func (s *Resale) settle(ctx context.Context, p purchase) (api.ResalePayment, err
 
 // Несколько экземпляров могут восстанавливать сделки. Время следующей попытки
 // даёт остальным платежам очереди продвинуться даже при постоянном сбое одного.
-func (s *Resale) RunRecovery(ctx context.Context, logger *slog.Logger) {
+func (s *Resale) RunRecovery(ctx context.Context, logger *slog.Logger, providerDelay time.Duration) {
 	timer := time.NewTicker(time.Second)
 	defer timer.Stop()
 	for ctx.Err() == nil {
-		if err := s.recoverDue(ctx); err != nil && ctx.Err() == nil {
+		if err := s.recoverDue(ctx, providerDelay+10*time.Second); err != nil && ctx.Err() == nil {
 			logger.WarnContext(ctx, "восстановление перепродажи", "err", err)
 		}
 		select {
@@ -143,7 +148,7 @@ func (s *Resale) RunRecovery(ctx context.Context, logger *slog.Logger) {
 	}
 }
 
-func (s *Resale) recoverDue(ctx context.Context) error {
+func (s *Resale) recoverDue(ctx context.Context, timeout time.Duration) error {
 	rows, err := s.pool.Query(ctx, `/* booking.claim_purchases */ UPDATE resale_purchases SET retry_at=clock_timestamp()+interval '5 seconds'
  WHERE id IN (SELECT id FROM resale_purchases WHERE status='pending' AND retry_at<=clock_timestamp()
  ORDER BY retry_at LIMIT 16 FOR UPDATE SKIP LOCKED) RETURNING id`)
@@ -156,7 +161,7 @@ func (s *Resale) recoverDue(ctx context.Context) error {
 	}
 	var batchErr error
 	for _, id := range ids {
-		stepCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		stepCtx, cancel := context.WithTimeout(ctx, timeout)
 		p, err := loadPurchase(stepCtx, s.pool, id)
 		if err == nil {
 			_, err = s.settle(stepCtx, p)

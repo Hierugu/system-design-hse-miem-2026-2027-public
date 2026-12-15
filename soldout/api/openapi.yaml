@@ -349,6 +349,15 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/ResalePayment" }
         "404": { $ref: "#/components/responses/Error" }
+  /v1/resale-purchases/{reservation}:
+    parameters:
+      - { name: reservation, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [booking]
+      summary: Получить покупку по resale_purchase_id билета
+      responses:
+        "200": { $ref: "#/components/responses/ResalePayment" }
+        default: { $ref: "#/components/responses/Error" }
   /v1/tickets/admit:
     post:
       tags: [booking]
@@ -494,7 +503,8 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
-        order_id: { type: string, format: uuid }
+        order_id: { type: string, format: uuid, description: ID первичного заказа }
+        resale_purchase_id: { type: string, format: uuid, description: ID покупки перепродажи (только для замены) }
         seat_id: { type: integer, format: int64 }
         code: { type: string }
         issued_at: { type: string, format: date-time }

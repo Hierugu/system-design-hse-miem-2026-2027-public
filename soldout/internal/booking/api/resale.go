@@ -45,6 +45,7 @@ type ResalePayment struct {
 
 type ResaleService interface {
 	Pay(ctx context.Context, ticketID, listingID, buyerID, reservationID uuid.UUID) (ResalePayment, error)
+	Purchase(ctx context.Context, id uuid.UUID) (ResalePayment, error)
 	PaymentStatus(ctx context.Context, ticketID, listingID, reservationID uuid.UUID) (ResalePayment, error)
 	List(ctx context.Context, ticketID, listingID, sellerID uuid.UUID, priceMinor int64) error
 	Withdraw(ctx context.Context, ticketID, listingID, sellerID uuid.UUID) error

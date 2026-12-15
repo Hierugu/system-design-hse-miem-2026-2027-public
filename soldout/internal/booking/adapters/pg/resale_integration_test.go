@@ -52,6 +52,9 @@ func TestResaleEntryAndReservation(t *testing.T) {
 	if err = db.Migrate(ctx, url+"&soldout.resale_limit=7", nil); err != nil {
 		t.Fatal(err)
 	}
+	t.Run("восстановление до списания", func(t *testing.T) { testRecoveryBeforeDebit(t, ctx, pool) })
+	t.Run("области ключей оплат", func(t *testing.T) { testPaymentScopes(t, ctx, pool) })
+	t.Run("общая квота", func(t *testing.T) { testSharedQuota(t, ctx, pool) })
 	t.Run("отказ, повторы и лимит", func(t *testing.T) { testResalePaymentOutcomes(t, ctx, pool) })
 	t.Run("восстановление после списания", func(t *testing.T) { testResaleCrash(t, ctx, pool, url) })
 	t.Run("миграция билета из lesson-5", func(t *testing.T) {
@@ -213,6 +216,9 @@ func TestResaleEntryAndReservation(t *testing.T) {
 		}
 		if request("DELETE", f.path, seller) != 204 || request("DELETE", f.path, seller) != 204 || request("POST", gate, f.scan) != 204 {
 			t.Fatal("снятие после истечения резерва")
+		}
+		if request("PUT", f.path, offerBody) != 409 {
+			t.Fatal("закрытое объявление нельзя открыть повтором PUT")
 		}
 	})
 	t.Run("сто покупателей", func(t *testing.T) {

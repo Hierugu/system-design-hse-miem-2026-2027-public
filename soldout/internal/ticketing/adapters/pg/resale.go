@@ -43,11 +43,11 @@ func (r *Repo) Transfer(ctx context.Context, tx db.DBTX, t api.ResaleTicket, buy
 		WITH revoked AS (
 			UPDATE tickets SET revoked_at = clock_timestamp()
 			WHERE id = $1 AND revoked_at IS NULL AND used_at IS NULL AND transfer_no < transfer_limit
-			RETURNING id, event_id, seat_id, face_value_minor, transfer_limit, transfer_no
+			RETURNING id, order_id, event_id, seat_id, face_value_minor, transfer_limit, transfer_no
 		)
 		INSERT INTO tickets (id, order_id, event_id, seat_id, code, issued_at, owner_id,
-		                     face_value_minor, transfer_limit, transfer_no, previous_ticket_id)
-		SELECT $2, $3, event_id, seat_id, $4, $5, $6, face_value_minor, transfer_limit, transfer_no + 1, id
+		                     face_value_minor, transfer_limit, transfer_no, previous_ticket_id, resale_purchase_id)
+		SELECT $2, order_id, event_id, seat_id, $4, $5, $6, face_value_minor, transfer_limit, transfer_no + 1, id, $3
 		FROM revoked
 		RETURNING id`, t.ID, uuid.New(), purchase, domain.NewCode(), time.Now(), buyer).Scan(&issued)
 	return issued, err

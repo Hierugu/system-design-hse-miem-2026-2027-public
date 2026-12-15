@@ -91,6 +91,19 @@ func MountResale(r chi.Router, svc api.ResaleService) {
 		httpx.JSON(w, http.StatusOK, result)
 		return nil
 	}))
+	r.Get("/v1/resale-purchases/{reservation}", func(w http.ResponseWriter, r *http.Request) {
+		id, err := uuid.Parse(chi.URLParam(r, "reservation"))
+		if err != nil || id == uuid.Nil {
+			httpx.WriteError(w, r, httpx.NewError(400, "bad_request", "нужен UUID покупки"))
+			return
+		}
+		result, err := svc.Purchase(r.Context(), id)
+		if err != nil {
+			writeResaleError(w, r, err)
+			return
+		}
+		httpx.JSON(w, http.StatusOK, result)
+	})
 	r.Get(paymentPath, func(w http.ResponseWriter, r *http.Request) {
 		ticket, e1 := uuid.Parse(chi.URLParam(r, "ticket"))
 		listing, e2 := uuid.Parse(chi.URLParam(r, "listing"))

@@ -13,6 +13,7 @@ import (
 
 // Ticket — билет.
 type Ticket struct {
+	ResalePurchaseID              *uuid.UUID
 	OwnerID                       uuid.UUID
 	FaceValueMinor, TransferLimit int64
 	ID                            uuid.UUID
@@ -37,5 +38,5 @@ func NewCode() string {
 
 // ToAPI — DTO.
 func (t Ticket) ToAPI() api.Ticket {
-	return api.Ticket{ID: t.ID, OrderID: t.OrderID, EventID: t.EventID, SeatID: t.SeatID, Code: t.Code, IssuedAt: t.IssuedAt}
+	return api.Ticket{ResalePurchaseID: t.ResalePurchaseID, ID: t.ID, OrderID: t.OrderID, EventID: t.EventID, SeatID: t.SeatID, Code: t.Code, IssuedAt: t.IssuedAt}
 }

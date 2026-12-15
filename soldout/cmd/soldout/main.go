@@ -201,7 +201,7 @@ func run() error {
 	busCtx, stopBus := context.WithCancel(context.Background())
 	defer stopBus()
 	g.Go(func() error { bus.Run(busCtx); return nil })
-	g.Go(func() error { resale.RunRecovery(bgCtx, logger); return nil })
+	g.Go(func() error { resale.RunRecovery(bgCtx, logger, flags.SlowPSP); return nil })
 	g.Go(func() error {
 		bookingapp.NewExpirer(bookingStore, bookingapp.ExpirerOptions{
 			Interval: cfg.ExpirerInterval, BatchSize: cfg.ExpirerBatch, Gauge: m.HoldsActive, Batches: m.ExpirerBatchSize,

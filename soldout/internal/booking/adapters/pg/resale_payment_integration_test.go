@@ -68,7 +68,7 @@ func TestResaleRecoveryProcess(t *testing.T) {
 		t.Fatalf("ожидалось аварийное завершение, получили %v", err)
 	}
 	done := make(chan struct{})
-	go func() { defer close(done); service.RunRecovery(ctx, slog.Default()) }()
+	go func() { defer close(done); service.RunRecovery(ctx, slog.Default(), time.Hour) }()
 	defer func() { cancel(); <-done }()
 	for ctx.Err() == nil {
 		result, err := service.PaymentStatus(ctx, ticket, listing, reservation)
@@ -97,6 +97,9 @@ func testResaleCrash(t *testing.T, ctx context.Context, pool *db.Pool, dsn strin
 		t.Fatalf("первичный билет: %v %v", initial, err)
 	}
 	old := initial[0]
+	if old.OrderID != order || old.ResalePurchaseID != nil {
+		t.Fatalf("первичный билет: %+v", old)
+	}
 	gateway := paymentapp.New(psp.NewDurable(pool, psp.New(0, 0)), paymentpg.New(pool))
 	service := bookingpg.NewResale(pool, ticketRepo, time.Minute, gateway)
 	if err = service.List(ctx, old.ID, listing, owner, 450000); err != nil {
@@ -160,19 +163,27 @@ func testResaleCrash(t *testing.T, ctx context.Context, pool *db.Pool, dsn strin
 			t.Fatalf("повтор оплаты: %d %s", w.Code, w.Body.String())
 		}
 	}
+	lookup := httptest.NewRecorder()
+	router.ServeHTTP(lookup, httptest.NewRequest("GET", "/v1/resale-purchases/"+reservation.ID.String(), nil))
+	var purchase api.ResalePayment
+	if err = json.Unmarshal(lookup.Body.Bytes(), &purchase); err != nil || lookup.Code != 200 || purchase.ID != reservation.ID || purchase.TicketID == nil || *purchase.TicketID != *p.TicketID {
+		t.Fatalf("ссылка на покупку: %d %+v %v", lookup.Code, purchase, err)
+	}
 	for user, want := range map[uuid.UUID]int{owner: 0, buyer: 1} {
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, httptest.NewRequest("GET", "/v1/users/"+user.String()+"/tickets", nil))
 		var body struct {
 			Tickets []struct {
-				ID   uuid.UUID
-				Code string
+				ID         uuid.UUID
+				OrderID    uuid.UUID `json:"order_id"`
+				PurchaseID uuid.UUID `json:"resale_purchase_id"`
+				Code       string
 			}
 		}
 		if err = json.Unmarshal(w.Body.Bytes(), &body); err != nil || w.Code != 200 || len(body.Tickets) != want {
 			t.Fatalf("билеты: %s %v", w.Body.String(), err)
 		}
-		if want == 1 && (body.Tickets[0].ID != *p.TicketID || body.Tickets[0].Code == old.Code) {
+		if want == 1 && (body.Tickets[0].ID != *p.TicketID || body.Tickets[0].Code == old.Code || body.Tickets[0].OrderID != order || body.Tickets[0].PurchaseID != reservation.ID) {
 			t.Fatal("неверный новый билет")
 		}
 	}
@@ -192,6 +203,28 @@ func testResaleCrash(t *testing.T, ctx context.Context, pool *db.Pool, dsn strin
 		t.Fatalf("PSP=%d payments=%d новый=%d текущих=%d аннулировано=%d ошибка=%v", receipts, payments, issued, current, revoked, err)
 	}
 	t.Logf("после рестарта и двух повторов: списаний=%d, новых билетов=%d, текущих=%d, аннулировано=%d", receipts, issued, current, revoked)
+}
+
+// Один и тот же текст ключа допустим в двух независимых областях хранения.
+func testPaymentScopes(t *testing.T, ctx context.Context, pool *db.Pool) {
+	repo := paymentpg.New(pool)
+	key := uuid.NewString()
+	for _, resale := range []bool{false, true} {
+		order := uuid.New()
+		pay := domain.NewPayment(order, key, domain.PSPResult{Succeeded: true, Ref: order.String()}, time.Now())
+		pay.Resale, pay.AmountMinor = resale, 450000
+		if err := repo.Insert(ctx, pay); err != nil {
+			t.Fatal(err)
+		}
+	}
+	primary, err := repo.GetByKey(ctx, key, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err := repo.GetByKey(ctx, key, true)
+	if err != nil || secondary.OrderID == primary.OrderID || secondary.PSPRef == primary.PSPRef {
+		t.Fatalf("независимые платежи: %+v %+v %v", primary, secondary, err)
+	}
 }
 
 func testResalePaymentOutcomes(t *testing.T, ctx context.Context, pool *db.Pool) {
@@ -262,4 +295,59 @@ func testResalePaymentOutcomes(t *testing.T, ctx context.Context, pool *db.Pool)
 	if err := service.List(ctx, ticket, uuid.New(), owner, 300000); !errors.Is(err, api.ErrResaleConflict) {
 		t.Fatalf("четвёртая продажа: %v", err)
 	}
+}
+
+type unavailableProvider struct{}
+
+func (unavailableProvider) Charge(context.Context, api.ChargeRequest) (api.ChargeResult, error) {
+	return api.ChargeResult{}, context.DeadlineExceeded
+}
+
+func testRecoveryBeforeDebit(t *testing.T, ctx context.Context, pool *db.Pool) {
+	repo := ticketpg.New(pool)
+	owner, buyer, event, listing := uuid.New(), uuid.New(), uuid.New(), uuid.New()
+	issuer := ticketapp.New(repo, slog.Default(), 3)
+	if err := issuer.Issue(ctx, api.IssueRequest{OrderID: uuid.New(), EventID: event, UserID: owner, SeatIDs: []int64{12}, FaceValueMinor: 500000}); err != nil {
+		t.Fatal(err)
+	}
+	ts, err := issuer.ListByOwner(ctx, owner)
+	if err != nil || len(ts) != 1 {
+		t.Fatalf("билет: %v %v", ts, err)
+	}
+	id := ts[0].ID
+	interrupted := bookingpg.NewResale(pool, repo, time.Minute, unavailableProvider{})
+	if err = interrupted.List(ctx, id, listing, owner, 450000); err != nil {
+		t.Fatal(err)
+	}
+	r, err := interrupted.Reserve(ctx, id, listing, buyer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = interrupted.Pay(ctx, id, listing, buyer, r.ID); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("потеря ответа: %v", err)
+	}
+	var receipts int
+	if err = pool.QueryRow(ctx, "SELECT count(*) FROM resale_psp_ledger WHERE attempt_id=$1", r.ID).Scan(&receipts); err != nil || receipts != 0 {
+		t.Fatalf("квитанций до восстановления: %d %v", receipts, err)
+	}
+	const delay = 11 * time.Second
+	service := bookingpg.NewResale(pool, repo, time.Minute, paymentapp.New(psp.NewDurable(pool, psp.New(0, delay)), paymentpg.New(pool)))
+	worker, cancel := context.WithTimeout(ctx, 20*time.Second)
+	done := make(chan struct{})
+	go func() { defer close(done); service.RunRecovery(worker, slog.Default(), delay) }()
+	defer func() { cancel(); <-done }()
+	for worker.Err() == nil {
+		p, err := service.PaymentStatus(worker, id, listing, r.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p.Status == "completed" && p.TicketID != nil {
+			if err = pool.QueryRow(ctx, "SELECT count(*) FROM resale_psp_ledger WHERE attempt_id=$1 AND succeeded", r.ID).Scan(&receipts); err != nil || receipts != 1 {
+				t.Fatalf("квитанций после восстановления: %d %v", receipts, err)
+			}
+			return
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	t.Fatal("покупка осталась незавершённой")
 }

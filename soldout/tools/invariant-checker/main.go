@@ -30,28 +30,44 @@ var invariants = []invariant{
 			SELECT event_id, seat_id FROM holds WHERE status = 'active' GROUP BY event_id, seat_id HAVING count(*) > 1
 		) d`},
 	{"I2", "ровно один текущий билет на проданное место", `
+		WITH sold AS (
+			SELECT h.event_id, h.seat_id FROM orders o
+			JOIN order_items i ON i.order_id=o.id JOIN holds h ON h.id=i.hold_id WHERE o.status='paid'
+			UNION SELECT event_id,seat_id FROM tickets
+		)
 		SELECT count(*) FROM (
-			SELECT event_id,seat_id FROM tickets GROUP BY event_id,seat_id HAVING count(*) FILTER (WHERE revoked_at IS NULL) <> 1
-		) d`},
+			SELECT s.event_id,s.seat_id FROM sold s LEFT JOIN tickets t
+			  ON (t.event_id,t.seat_id)=(s.event_id,s.seat_id) AND t.revoked_at IS NULL
+			GROUP BY s.event_id,s.seat_id HAVING count(t.id) <> 1
+		) violations`},
 	{"I3", "у каждого paid заказа есть ticket на каждую позицию", `
 		SELECT count(*) FROM orders o
 		JOIN order_items oi ON oi.order_id = o.id
 		JOIN holds h ON h.id = oi.hold_id
-		LEFT JOIN tickets t ON t.order_id = o.id AND t.seat_id = h.seat_id
+		LEFT JOIN tickets t ON t.order_id = o.id AND t.seat_id = h.seat_id AND t.previous_ticket_id IS NULL
 		WHERE o.status = 'paid' AND t.id IS NULL`},
 	{"I4", "у пользователя ≤ 4 билетов на мероприятие", `
 		SELECT count(*) FROM (
 			SELECT owner_id,event_id FROM tickets WHERE revoked_at IS NULL GROUP BY owner_id,event_id HAVING count(*) > 4
 		) d`},
 	{"I7", "одна замена на оплаченную перепродажу с сохранением места и номинала", `
- SELECT count(*) FROM resale_purchases p JOIN resale_listings l ON l.id=p.listing_id
- LEFT JOIN tickets old ON old.id=l.ticket_id LEFT JOIN tickets replacement ON replacement.order_id=p.id
- WHERE (p.status='completed' AND (replacement.id IS DISTINCT FROM p.new_ticket_id OR old.revoked_at IS NULL
- OR replacement.previous_ticket_id IS DISTINCT FROM old.id OR replacement.owner_id IS DISTINCT FROM p.buyer_id
- OR replacement.event_id IS DISTINCT FROM old.event_id OR replacement.seat_id IS DISTINCT FROM old.seat_id
- OR replacement.face_value_minor IS DISTINCT FROM old.face_value_minor OR replacement.transfer_limit IS DISTINCT FROM old.transfer_limit
- OR replacement.transfer_no IS DISTINCT FROM old.transfer_no+1))
- OR (p.status<>'completed' AND replacement.id IS NOT NULL)`},
+ SELECT count(*) FROM resale_purchases p
+ FULL JOIN (SELECT * FROM tickets WHERE previous_ticket_id IS NOT NULL) r ON r.resale_purchase_id=p.id
+ LEFT JOIN resale_listings l ON l.id=p.listing_id
+ LEFT JOIN tickets old ON old.id=l.ticket_id
+ LEFT JOIN resale_psp_ledger x ON x.attempt_id=p.id
+ LEFT JOIN payments pm ON pm.resale AND pm.idempotency_key='resale:' || p.id::text
+ WHERE p.id IS NULL OR (p.status<>'completed' AND r.id IS NOT NULL)
+ OR (p.status='completed' AND (
+   r.id IS DISTINCT FROM p.new_ticket_id OR old.revoked_at IS NULL
+   OR r.previous_ticket_id IS DISTINCT FROM old.id OR r.owner_id IS DISTINCT FROM p.buyer_id
+   OR old.owner_id IS DISTINCT FROM p.seller_id OR old.event_id IS DISTINCT FROM p.event_id
+   OR r.order_id IS DISTINCT FROM old.order_id OR r.event_id IS DISTINCT FROM old.event_id
+   OR r.seat_id IS DISTINCT FROM old.seat_id OR r.face_value_minor IS DISTINCT FROM old.face_value_minor
+   OR r.transfer_limit IS DISTINCT FROM old.transfer_limit OR r.transfer_no IS DISTINCT FROM old.transfer_no+1
+   OR x.succeeded IS DISTINCT FROM true OR x.amount_minor IS DISTINCT FROM p.price_minor
+   OR pm.order_id IS DISTINCT FROM p.id OR pm.status IS DISTINCT FROM 'succeeded'
+   OR pm.amount_minor IS DISTINCT FROM p.price_minor OR pm.psp_ref IS DISTINCT FROM x.reference))`},
 }
 
 var invariantI6 = invariant{"I6", "проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2", `
