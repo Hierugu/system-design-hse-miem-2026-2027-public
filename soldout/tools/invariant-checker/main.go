@@ -1,7 +1,7 @@
 // Command invariant-checker проверяет инварианты домена soldout по данным PostgreSQL.
 //
 //	I1  нет двух active hold на одно (event, seat)
-//	I2  нет двух tickets на одно (event, seat)
+//	I2  ровно один текущий билет на проданное место
 //	I3  у каждого paid заказа есть ticket на каждую позицию
 //	I4  у пользователя ≤ 4 билетов на мероприятие
 //	I5  (с занятия 3) каждому paid заказу соответствует ровно одна notification — включается флагом -i5
@@ -29,10 +29,9 @@ var invariants = []invariant{
 		SELECT count(*) FROM (
 			SELECT event_id, seat_id FROM holds WHERE status = 'active' GROUP BY event_id, seat_id HAVING count(*) > 1
 		) d`},
-	{"I2", "нет двух tickets на одно (event, seat)", `
+	{"I2", "ровно один текущий билет на проданное место", `
 		SELECT count(*) FROM (
-			SELECT o.event_id, t.seat_id FROM tickets t JOIN orders o ON o.id = t.order_id
-			GROUP BY o.event_id, t.seat_id HAVING count(*) > 1
+			SELECT event_id,seat_id FROM tickets GROUP BY event_id,seat_id HAVING count(*) FILTER (WHERE revoked_at IS NULL) <> 1
 		) d`},
 	{"I3", "у каждого paid заказа есть ticket на каждую позицию", `
 		SELECT count(*) FROM orders o
@@ -42,9 +41,17 @@ var invariants = []invariant{
 		WHERE o.status = 'paid' AND t.id IS NULL`},
 	{"I4", "у пользователя ≤ 4 билетов на мероприятие", `
 		SELECT count(*) FROM (
-			SELECT o.user_id, o.event_id FROM tickets t JOIN orders o ON o.id = t.order_id
-			GROUP BY o.user_id, o.event_id HAVING count(*) > 4
+			SELECT owner_id,event_id FROM tickets WHERE revoked_at IS NULL GROUP BY owner_id,event_id HAVING count(*) > 4
 		) d`},
+	{"I7", "одна замена на оплаченную перепродажу с сохранением места и номинала", `
+ SELECT count(*) FROM resale_purchases p JOIN resale_listings l ON l.id=p.listing_id
+ LEFT JOIN tickets old ON old.id=l.ticket_id LEFT JOIN tickets replacement ON replacement.order_id=p.id
+ WHERE (p.status='completed' AND (replacement.id IS DISTINCT FROM p.new_ticket_id OR old.revoked_at IS NULL
+ OR replacement.previous_ticket_id IS DISTINCT FROM old.id OR replacement.owner_id IS DISTINCT FROM p.buyer_id
+ OR replacement.event_id IS DISTINCT FROM old.event_id OR replacement.seat_id IS DISTINCT FROM old.seat_id
+ OR replacement.face_value_minor IS DISTINCT FROM old.face_value_minor OR replacement.transfer_limit IS DISTINCT FROM old.transfer_limit
+ OR replacement.transfer_no IS DISTINCT FROM old.transfer_no+1))
+ OR (p.status<>'completed' AND replacement.id IS NOT NULL)`},
 }
 
 var invariantI6 = invariant{"I6", "проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2", `

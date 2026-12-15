@@ -1,0 +1,9 @@
+{
+  "project": "hw1xfersivkff6",
+  "image": "c89b8ce200272be78df382f9406750046ca3aae6f29d1a44a43797d2fa5dba91",
+  "order": 6,
+  "start": "2026-12-14T20:44:58.521152+00:00",
+  "end": "2026-12-14T20:46:59.835594+00:00",
+  "k6_exit": 0,
+  "transfer_samples": 1200
+}

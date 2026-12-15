@@ -183,10 +183,11 @@ type TicketIssuer interface {
 
 // IssueRequest — данные для выпуска билетов по оплаченному заказу.
 type IssueRequest struct {
-	OrderID uuid.UUID
-	EventID uuid.UUID
-	UserID  uuid.UUID
-	SeatIDs []int64
+	FaceValueMinor int64
+	OrderID        uuid.UUID
+	EventID        uuid.UUID
+	UserID         uuid.UUID
+	SeatIDs        []int64
 }
 
 // SeatStateReader — статусы мест мероприятия (для карты зала в catalog).

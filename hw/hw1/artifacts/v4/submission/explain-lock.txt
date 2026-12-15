@@ -1,0 +1,22 @@
+BEGIN;
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, owner_id, face_value_minor, transfer_limit, used_at IS NOT NULL, event_id, revoked_at IS NOT NULL, transfer_no FROM tickets WHERE id='2c884860-7a97-4185-96f3-50bf5b52859a' FOR UPDATE;
+ROLLBACK;
+
+BEGIN
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ LockRows  (cost=0.28..8.31 rows=1 width=80) (actual time=0.489..0.490 rows=1 loops=1)
+   Buffers: shared hit=2 read=3 dirtied=1
+   I/O Timings: shared read=0.456
+   ->  Index Scan using tickets_pkey on tickets  (cost=0.28..8.30 rows=1 width=80) (actual time=0.236..0.236 rows=1 loops=1)
+         Index Cond: (id = '2c884860-7a97-4185-96f3-50bf5b52859a'::uuid)
+         Buffers: shared hit=1 read=2
+         I/O Timings: shared read=0.222
+ Planning:
+   Buffers: shared hit=158 read=4 dirtied=1
+   I/O Timings: shared read=0.249
+ Planning Time: 0.812 ms
+ Execution Time: 0.524 ms
+(12 rows)
+
+ROLLBACK

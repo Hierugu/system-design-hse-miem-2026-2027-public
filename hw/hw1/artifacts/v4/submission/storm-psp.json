@@ -1,0 +1,38 @@
+{
+  "image": "localhost/hw1v4-soldout:psp-wait",
+  "project": "hw1submitbjtsaupsp",
+  "make_exit": 2,
+  "http_reqs": {
+    "count": 534282,
+    "rate": 3816.228231085088
+  },
+  "hold": {
+    "avg": 343.86258556887634,
+    "p(50)": 355.95371850000004,
+    "p(95)": 451.59324215,
+    "p(99)": 521.7681023199999,
+    "max": 660.8034,
+    "thresholds": {
+      "p(99)<500": true
+    }
+  },
+  "failed": {
+    "passes": 0,
+    "fails": 534282,
+    "thresholds": {
+      "rate<0.01": false
+    },
+    "value": 0
+  },
+  "http_5xx_by_route": [],
+  "seatmap": {
+    "max": 156.555623,
+    "avg": 1.3029559718025396,
+    "p(50)": 0.7190605,
+    "p(95)": 3.649596199999998,
+    "p(99)": 7.33022779,
+    "thresholds": {
+      "p(99)<200": false
+    }
+  }
+}

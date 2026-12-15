@@ -28,23 +28,34 @@ func New(failRate float64, delay time.Duration) *Emulator {
 
 // Charge — «списание»: ждёт delay (уважая ctx), затем отказывает с вероятностью failRate.
 // Эмулятор in-process, но в трейсе это внешняя остановка: span psp.emulate показывает время «сна» провайдера.
-func (e *Emulator) Charge(ctx context.Context, _ uuid.UUID, amountMinor int64) (_ domain.PSPResult, err error) {
-	ctx, span := otel.StartClient(ctx, "psp.emulate", otel.Int64("psp.delay_ms", e.delay.Milliseconds()))
+func (e *Emulator) Charge(ctx context.Context, _ uuid.UUID, amountMinor int64) (domain.PSPResult, error) {
+	if err := e.wait(ctx); err != nil {
+		return domain.PSPResult{}, err
+	}
+	return e.outcome(amountMinor), nil
+}
+
+func (e *Emulator) wait(ctx context.Context) (err error) {
+	_, span := otel.StartClient(ctx, "psp.emulate", otel.Int64("psp.delay_ms", e.delay.Milliseconds()))
 	defer otel.End(span, &err)
 	if e.delay > 0 {
 		select {
 		case <-ctx.Done():
-			return domain.PSPResult{}, ctx.Err()
+			return ctx.Err()
 		case <-time.After(e.delay):
 		}
 	}
+	return nil
+}
+
+func (e *Emulator) outcome(amountMinor int64) domain.PSPResult {
 	if amountMinor <= 0 {
-		return domain.PSPResult{Succeeded: false, Reason: "invalid_amount"}, nil
+		return domain.PSPResult{Succeeded: false, Reason: "invalid_amount"}
 	}
 	if e.failRate > 0 && e.rnd() < e.failRate {
-		return domain.PSPResult{Succeeded: false, Reason: "psp_declined"}, nil
+		return domain.PSPResult{Succeeded: false, Reason: "psp_declined"}
 	}
 	var b [8]byte
 	_, _ = rand.Read(b[:])
-	return domain.PSPResult{Succeeded: true, Ref: "psp-" + hex.EncodeToString(b[:])}, nil
+	return domain.PSPResult{Succeeded: true, Ref: "psp-" + hex.EncodeToString(b[:])}
 }

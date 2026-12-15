@@ -1,0 +1,27 @@
+=== RUN   TestResaleEntryAndReservation
+2026/12/14 23:29:33 github.com/testcontainers/testcontainers-go - Connected to docker: 
+  Server Version: 6.0.2
+  API Version: 1.44
+  Operating System: fedora
+  Total Memory: 7350 MB
+  Testcontainers for Go Version: v0.44.0
+  Resolved Docker Host: unix:///var/run/docker.sock
+  Resolved Docker Socket Path: /var/run/docker.sock
+  Test SessionID: ea552ee67e8abd8ea73aaeb4680db672c021d5466c1e7e0eac73a6c2fe3b7a63
+  Test ProcessID: a2584c10-ae18-4da1-aacc-ddbc62167af6
+2026/12/14 23:29:33 🐳 Creating container for image postgres:17-alpine
+2026/12/14 23:29:34 ✅ Container created: 620c3fa7c002
+2026/12/14 23:29:34 🐳 Starting container: 620c3fa7c002
+2026/12/14 23:29:34 ✅ Container started: 620c3fa7c002
+2026/12/14 23:29:34 ⏳ Waiting for container id 620c3fa7c002 image: postgres:17-alpine. Waiting for: all of: [log message "database system is ready to accept connections" (occurrence: 2)]
+2026/12/14 23:29:34 🔔 Container is ready: 620c3fa7c002
+=== RUN   TestResaleEntryAndReservation/восстановление_после_списания
+    resale_integration_test.go:56: после рестарта и двух повторов: списаний=1, новых билетов=1, текущих=1, аннулировано=1
+2026/12/14 23:29:37 🐳 Stopping container: 620c3fa7c002
+2026/12/14 23:29:38 ✅ Container stopped: 620c3fa7c002
+2026/12/14 23:29:38 🐳 Terminating container: 620c3fa7c002
+2026/12/14 23:29:38 🚫 Container terminated: 620c3fa7c002
+--- PASS: TestResaleEntryAndReservation (4.81s)
+    --- PASS: TestResaleEntryAndReservation/восстановление_после_списания (2.15s)
+PASS
+ok  	github.com/nikolaysavelev/soldout/internal/booking/adapters/pg	5.121s

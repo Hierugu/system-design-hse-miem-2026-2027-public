@@ -1,0 +1,4 @@
+trace_id,root_ms,psp_emulate_ms,acquire_sum_ms,commit_sum_ms,largest_other_span,largest_ms
+a971c0aa2ec1c7b25bc5de5194542c83,308.833,300.03,0.014,1.394,payment.insert,0.635
+86f163180f707fc591a3321799ee7906,312.205,300.988,0.017,2.065,sql.commit,1.02
+21cb26a410ca911c80c63e6f3a5f0ed2,317.661,300.038,0.029,2.401,psp.lookup,2.824

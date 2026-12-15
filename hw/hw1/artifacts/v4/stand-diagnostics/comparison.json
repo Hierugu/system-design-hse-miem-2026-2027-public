@@ -1,0 +1,418 @@
+{
+  "original/before": {
+    "p(95)": 322,
+    "p(99)": 327.01,
+    "Transfer": {
+      "p95": 1.018,
+      "p99": 1.329
+    },
+    "server_pay": {
+      "p95": 312.142,
+      "p99": 314.843
+    }
+  },
+  "original/after": {
+    "p(95)": 1152.2,
+    "p(99)": 1937.05,
+    "Transfer": {
+      "p95": 15.973,
+      "p99": 49.869
+    },
+    "server_pay": {
+      "p95": 810.622,
+      "p99": 1190.358
+    }
+  },
+  "before": {
+    "p(95)": 324,
+    "p(99)": 328,
+    "Transfer": {
+      "p95": 1.04,
+      "p99": 1.267
+    },
+    "server_pay": {
+      "p95": 312.696,
+      "p99": 315.242
+    },
+    "signals": {
+      "host busy %": {
+        "p95": 35.077,
+        "max": 54.903,
+        "min": 18.035,
+        "sum": 1479.262,
+        "n": 60
+      },
+      "host swapouts": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "VM CPU busy %": {
+        "p95": 12.458,
+        "max": 13.868,
+        "min": 3.405,
+        "sum": 983.738,
+        "n": 120
+      },
+      "VM cpu PSI %": {
+        "p95": 4.828,
+        "max": 8.497,
+        "min": 0.737,
+        "sum": 294.954,
+        "n": 120
+      },
+      "VM memory PSI %": {
+        "p95": 0.001,
+        "max": 0.068,
+        "min": 0.0,
+        "sum": 0.126,
+        "n": 120
+      },
+      "VM io PSI %": {
+        "p95": 0.604,
+        "max": 1.946,
+        "min": 0.2,
+        "sum": 43.217,
+        "n": 120
+      },
+      "VM available MiB": {
+        "p95": 6303.228,
+        "max": 6334.961,
+        "min": 6116.902,
+        "sum": 747916.723,
+        "n": 120
+      },
+      "VM disk await ms": {
+        "p95": 1.929,
+        "max": 2.922,
+        "min": 0.098,
+        "sum": 35.51,
+        "n": 120
+      },
+      "VM disk busy %": {
+        "p95": 4.786,
+        "max": 8.284,
+        "min": 0.699,
+        "sum": 319.981,
+        "n": 120
+      },
+      "soldout CPU cores": {
+        "p95": 0.058,
+        "max": 0.067,
+        "min": 0.026,
+        "sum": 5.791,
+        "n": 120
+      },
+      "postgres CPU cores": {
+        "p95": 0.061,
+        "max": 0.071,
+        "min": 0.023,
+        "sum": 5.536,
+        "n": 120
+      },
+      "k6 CPU cores": {
+        "p95": 0.033,
+        "max": 0.045,
+        "min": 0.016,
+        "sum": 2.911,
+        "n": 119
+      },
+      "soldout throttled ms/s": {
+        "p95": 0.0,
+        "max": 0.0,
+        "min": 0.0,
+        "sum": 0.0,
+        "n": 120
+      },
+      "postgres throttled ms/s": {
+        "p95": 0.0,
+        "max": 0.0,
+        "min": 0.0,
+        "sum": 0.0,
+        "n": 120
+      },
+      "soldout oom kills": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 120
+      },
+      "postgres oom kills": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 120
+      },
+      "cl_waiting": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "sv_active": {
+        "p95": 0.05,
+        "max": 1,
+        "min": 0,
+        "sum": 3,
+        "n": 60
+      },
+      "blocked": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "pg waiting IO": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "pgx acquire mean ms": {
+        "p95": 0.023,
+        "max": 0.031,
+        "min": 0.009,
+        "sum": 0.963,
+        "n": 60
+      },
+      "db_pool_acquire_timeouts_total": {
+        "p95": 0.0,
+        "max": 0.0,
+        "min": 0.0,
+        "sum": 0.0,
+        "n": 60
+      },
+      "WAL sync mean ms": {
+        "p95": 0.494,
+        "max": 0.743,
+        "min": 0.292,
+        "sum": 23.118,
+        "n": 60
+      },
+      "checkpoint count": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "autovacuum": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "sampling ms": {
+        "p95": 272.274,
+        "max": 333.049,
+        "min": 176.912,
+        "sum": 13822.242,
+        "n": 60
+      }
+    }
+  },
+  "after": {
+    "p(95)": 322,
+    "p(99)": 326.01,
+    "Transfer": {
+      "p95": 0.692,
+      "p99": 0.841
+    },
+    "server_pay": {
+      "p95": 311.835,
+      "p99": 314.001
+    },
+    "signals": {
+      "host busy %": {
+        "p95": 28.472,
+        "max": 30.476,
+        "min": 16.516,
+        "sum": 1353.333,
+        "n": 60
+      },
+      "host swapouts": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "VM CPU busy %": {
+        "p95": 12.215,
+        "max": 13.793,
+        "min": 4.035,
+        "sum": 975.993,
+        "n": 120
+      },
+      "VM cpu PSI %": {
+        "p95": 4.121,
+        "max": 7.785,
+        "min": 0.817,
+        "sum": 265.948,
+        "n": 120
+      },
+      "VM memory PSI %": {
+        "p95": 0.0,
+        "max": 0.0,
+        "min": 0.0,
+        "sum": 0.002,
+        "n": 120
+      },
+      "VM io PSI %": {
+        "p95": 0.461,
+        "max": 2.451,
+        "min": 0.169,
+        "sum": 41.53,
+        "n": 120
+      },
+      "VM available MiB": {
+        "p95": 6120.631,
+        "max": 6146.836,
+        "min": 5910.93,
+        "sum": 727985.156,
+        "n": 120
+      },
+      "VM disk await ms": {
+        "p95": 1.354,
+        "max": 4.123,
+        "min": 0.099,
+        "sum": 33.196,
+        "n": 120
+      },
+      "VM disk busy %": {
+        "p95": 3.588,
+        "max": 10.766,
+        "min": 0.699,
+        "sum": 299.946,
+        "n": 120
+      },
+      "soldout CPU cores": {
+        "p95": 0.058,
+        "max": 0.064,
+        "min": 0.03,
+        "sum": 5.634,
+        "n": 120
+      },
+      "postgres CPU cores": {
+        "p95": 0.064,
+        "max": 0.088,
+        "min": 0.025,
+        "sum": 5.497,
+        "n": 120
+      },
+      "k6 CPU cores": {
+        "p95": 0.034,
+        "max": 0.039,
+        "min": 0.016,
+        "sum": 2.871,
+        "n": 119
+      },
+      "soldout throttled ms/s": {
+        "p95": 0.0,
+        "max": 0.0,
+        "min": 0.0,
+        "sum": 0.0,
+        "n": 120
+      },
+      "postgres throttled ms/s": {
+        "p95": 0.0,
+        "max": 0.0,
+        "min": 0.0,
+        "sum": 0.0,
+        "n": 120
+      },
+      "soldout oom kills": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 120
+      },
+      "postgres oom kills": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 120
+      },
+      "cl_waiting": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "sv_active": {
+        "p95": 1.0,
+        "max": 1,
+        "min": 0,
+        "sum": 11,
+        "n": 60
+      },
+      "blocked": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "pg waiting IO": {
+        "p95": 0.0,
+        "max": 1,
+        "min": 0,
+        "sum": 1,
+        "n": 60
+      },
+      "pgx acquire mean ms": {
+        "p95": 0.023,
+        "max": 0.024,
+        "min": 0.009,
+        "sum": 0.989,
+        "n": 60
+      },
+      "db_pool_acquire_timeouts_total": {
+        "p95": 0.0,
+        "max": 0.0,
+        "min": 0.0,
+        "sum": 0.0,
+        "n": 60
+      },
+      "WAL sync mean ms": {
+        "p95": 0.501,
+        "max": 0.697,
+        "min": 0.191,
+        "sum": 21.063,
+        "n": 60
+      },
+      "checkpoint count": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "autovacuum": {
+        "p95": 0.0,
+        "max": 0,
+        "min": 0,
+        "sum": 0,
+        "n": 60
+      },
+      "sampling ms": {
+        "p95": 261.559,
+        "max": 286.468,
+        "min": 193.402,
+        "sum": 13779.274,
+        "n": 60
+      }
+    }
+  }
+}

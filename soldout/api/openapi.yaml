@@ -259,6 +259,108 @@ paths:
       parameters: [{ name: profile, in: path, required: true, schema: { type: string } }]
       responses: { "200": { description: OK } }
 
+  /v1/tickets/{ticket}/listings/{listing}:
+    parameters:
+      - { name: ticket, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: listing, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [booking]
+      summary: Выставить билет. UUID объявления задаёт продавец
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResaleOffer" }
+      responses:
+        "204": { description: Готово }
+        "409": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [booking]
+      summary: Снять объявление
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResaleActor" }
+      responses:
+        "204": { description: Готово }
+        "409": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/tickets/{ticket}/listings/{listing}/reserve:
+    parameters:
+      - { name: ticket, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: listing, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [booking]
+      summary: Зарезервировать билет
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResaleActor" }
+      responses:
+        "200":
+          description: Время окончания резерва
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reservation_id, expires_at]
+                properties:
+                  reservation_id: { type: string, format: uuid }
+                  expires_at: { type: string, format: date-time }
+        "409": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [booking]
+      summary: Отменить свой резерв
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResaleActor" }
+      responses:
+        "204": { description: Готово }
+        "409": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /v1/tickets/{ticket}/listings/{listing}/payments/{reservation}:
+    parameters:
+      - { name: ticket, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: listing, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: reservation, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [booking]
+      summary: Оплатить свой резерв. Повтор возвращает результат той же покупки
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResaleActor" }
+      responses:
+        "200": { $ref: "#/components/responses/ResalePayment" }
+        "409": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+    get:
+      tags: [booking]
+      summary: Узнать состояние оплаты
+      responses:
+        "200": { $ref: "#/components/responses/ResalePayment" }
+        "404": { $ref: "#/components/responses/Error" }
+  /v1/tickets/admit:
+    post:
+      tags: [booking]
+      summary: Зарегистрировать проход по коду билета
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResaleCode" }
+      responses:
+        "204": { description: Готово }
+        "409": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+
 components:
   parameters:
     UUIDPath:
@@ -267,12 +369,42 @@ components:
       required: true
       schema: { type: string, format: uuid }
   responses:
+    ResalePayment:
+      description: Статус оплаты и идентификатор нового билета после передачи
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [reservation_id, status]
+            properties:
+              reservation_id: { type: string, format: uuid }
+              status: { type: string, enum: [pending, completed, declined] }
+              ticket_id: { type: string, format: uuid }
     Error:
       description: Ошибка
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
   schemas:
+    ResaleActor:
+      type: object
+      required: [user_id]
+      additionalProperties: false
+      properties:
+        user_id: { type: string, format: uuid }
+    ResaleOffer:
+      type: object
+      required: [user_id, price_minor]
+      additionalProperties: false
+      properties:
+        user_id: { type: string, format: uuid }
+        price_minor: { type: integer, format: int64, minimum: 1 }
+    ResaleCode:
+      type: object
+      required: [code]
+      additionalProperties: false
+      properties:
+        code: { type: string, minLength: 1 }
     Error:
       type: object
       properties:

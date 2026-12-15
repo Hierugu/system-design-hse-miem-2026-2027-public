@@ -1,0 +1,9 @@
+{
+  "project": "hw1pspfinal",
+  "start_utc": "2026-12-14T19:39:14.213370+00:00",
+  "sample_count": 237,
+  "before": "1200|1200|0",
+  "slowest_ms": 316.188,
+  "trace_id": "48b7ec32da72d337c316c33384332008",
+  "image": "d6c459bf52b1a513871951e76be94c5bbdcc7a9758c82356124eb7fa6826b32a"
+}

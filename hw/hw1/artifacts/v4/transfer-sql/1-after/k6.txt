@@ -1,0 +1,78 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    http_req_duration{name:list}
+    ✓ 'p(95)<=300' p(95)=6.06ms
+
+    http_req_duration{name:pay}
+    ✓ 'p(95)<=2000' p(95)=312.66ms
+
+    http_req_duration{name:reserve}
+    ✓ 'p(95)<=300' p(95)=3.53ms
+
+    http_req_duration{name:tickets}
+    ✓ 'p(95)<=300' p(95)=999.34µs
+
+    http_reqs
+    ✓ 'count==4800' count=4800
+
+    v4_5xx
+    ✓ 'rate<0.001' rate=0.00%
+
+    v4_completed
+    ✓ 'count==1200' count=1200
+
+    v4_started
+    ✓ 'count==1200' count=1200
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 8400    69.870472/s
+    checks_succeeded...: 100.00% 8400 out of 8400
+    checks_failed......: 0.00%   0 out of 8400
+
+    ✓ list: HTTP 204
+    ✓ reserve: HTTP 200
+    ✓ резерв создан
+    ✓ pay: HTTP 200
+    ✓ передача завершена
+    ✓ tickets: HTTP 200
+    ✓ покупатель получил своё место с новым билетом
+
+    CUSTOM
+    v4_5xx.........................: 0.00%  0 out of 4800
+    v4_completed...................: 1200   9.981496/s
+    v4_end_to_end..................: avg=317.67ms p(50)=318ms    p(95)=322ms    p(99)=326.01ms max=340ms   
+    v4_started.....................: 1200   9.981496/s
+
+    HTTP
+    http_req_duration..............: avg=79.23ms  p(50)=2.85ms   p(95)=311.23ms p(99)=312.92ms max=328.86ms
+      { expected_response:true }...: avg=79.23ms  p(50)=2.85ms   p(95)=311.23ms p(99)=312.92ms max=328.86ms
+      { name:list }................: avg=3.69ms   p(50)=3.49ms   p(95)=6.06ms   p(99)=8.62ms   max=13.32ms 
+      { name:pay }.................: avg=310.07ms p(50)=310.05ms p(95)=312.66ms p(99)=315.12ms max=328.86ms
+      { name:reserve }.............: avg=2.48ms   p(50)=2.44ms   p(95)=3.53ms   p(99)=4.48ms   max=12.36ms 
+      { name:tickets }.............: avg=689.02µs p(50)=666.64µs p(95)=999.34µs p(99)=1.41ms   max=3.52ms  
+    http_req_failed................: 0.00%  0 out of 4800
+    http_reqs......................: 4800   39.925984/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+    iteration_duration.............: avg=317.83ms p(50)=317.86ms p(95)=322.54ms p(99)=326.57ms max=340.16ms
+    iterations.....................: 1200   9.981496/s
+    vus............................: 3      min=3         max=4 
+    vus_max........................: 32     min=32        max=32
+
+    NETWORK
+    data_received..................: 1.1 MB 9.1 kB/s
+    data_sent......................: 1.2 MB 10 kB/s
+
+
+

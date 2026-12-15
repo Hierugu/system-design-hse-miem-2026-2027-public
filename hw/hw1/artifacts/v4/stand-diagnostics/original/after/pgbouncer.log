@@ -1,0 +1,2 @@
+2026-12-14 20:45:18.031 UTC [1] LOG stats: 354 xacts/s, 1034 queries/s, 8 client parses/s, 8 server parses/s, 752 binds/s, 0 client logins/s, in 123625 B/s, out 61737 B/s, xact 2091 us, query 557 us, wait 7 us
+2026-12-14 20:46:18.031 UTC [1] LOG stats: 93 xacts/s, 325 queries/s, 3 client parses/s, 2 server parses/s, 221 binds/s, 0 client logins/s, in 35095 B/s, out 15762 B/s, xact 5711 us, query 1133 us, wait 52 us

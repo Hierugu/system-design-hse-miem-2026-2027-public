@@ -71,10 +71,15 @@ func (q *queries) LockSeat(ctx context.Context, eventID uuid.UUID, seatID int64)
 
 // CountUserHolds — активные и подтверждённые hold пользователя на мероприятие (лимит FR-7).
 func (q *queries) CountUserHolds(ctx context.Context, eventID, userID uuid.UUID) (int, error) {
+	// Обычная бронь и начало оплаты перепродажи делят лимит пользователя.
+	if _, err := q.db.Exec(ctx, `/* booking.lock_user_quota */ SELECT pg_advisory_xact_lock(hashtextextended('quota:' || $1::text || ':' || $2::text,0))`, eventID.String(), userID.String()); err != nil {
+		return 0, err
+	}
 	var n int
-	err := q.db.QueryRow(ctx, `/* booking.count_user_holds */
-		SELECT count(*) FROM holds WHERE event_id = $1 AND user_id = $2 AND status IN ('active', 'confirmed')`,
-		eventID, userID).Scan(&n)
+	err := q.db.QueryRow(ctx, `/* booking.count_user_holds */ SELECT
+  (SELECT count(*) FROM holds WHERE event_id=$1 AND user_id=$2 AND status IN ('active','confirmed'))
+ + (SELECT count(*) FROM resale_purchases WHERE event_id=$1 AND buyer_id=$2 AND status IN ('completed','pending'))
+ - (SELECT count(*) FROM resale_purchases WHERE event_id=$1 AND seller_id=$2 AND status='completed')`, eventID, userID).Scan(&n)
 	if err != nil {
 		return 0, fmt.Errorf("booking/pg: count user holds: %w", err)
 	}

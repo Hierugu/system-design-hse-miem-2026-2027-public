@@ -1,0 +1,38 @@
+{
+  "image": "localhost/hw1v4-soldout:baseline",
+  "project": "hw1submitbjtsaubaseline",
+  "make_exit": 2,
+  "http_reqs": {
+    "count": 508638,
+    "rate": 3633.057814409785
+  },
+  "hold": {
+    "max": 844.70684,
+    "avg": 364.4464637498167,
+    "p(50)": 372.659582,
+    "p(95)": 504.66014949999993,
+    "p(99)": 611.8479744999999,
+    "thresholds": {
+      "p(99)<500": true
+    }
+  },
+  "failed": {
+    "passes": 0,
+    "fails": 508638,
+    "thresholds": {
+      "rate<0.01": false
+    },
+    "value": 0
+  },
+  "http_5xx_by_route": [],
+  "seatmap": {
+    "avg": 1.2005271964039155,
+    "p(50)": 0.7492544999999999,
+    "p(95)": 3.5773064999999957,
+    "p(99)": 6.487435949999999,
+    "max": 93.552546,
+    "thresholds": {
+      "p(99)<200": false
+    }
+  }
+}

@@ -1,0 +1,13 @@
+--- a/internal/booking/adapters/pg/resale_payment.go
++++ b/internal/booking/adapters/pg/resale_payment.go
+@@ -105,7 +105,10 @@
+ 		}
+ 		result.Status = "declined"
+ 		if charge.Succeeded {
++			started := time.Now()
+ 			id, err := s.tickets.Transfer(ctx, tx, t, p.buyer, p.ID)
++			elapsed := time.Since(started)
++			fmt.Printf("transfer_sample %s %d\n", p.ID, elapsed.Nanoseconds())
+ 			if err != nil {
+ 				return err
+ 			}

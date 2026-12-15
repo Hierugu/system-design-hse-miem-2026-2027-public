@@ -1,0 +1,10 @@
+2026-12-14 18:58:07.184 UTC [82] LOG:  duration: 2082.527 ms  statement: -- ping
+2026-12-14 18:58:09.431 UTC [79] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-14 18:58:09.710 UTC [99] LOG:  duration: 10445.861 ms  statement: -- ping
+2026-12-14 18:58:10.698 UTC [84] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-14 18:58:16.257 UTC [77] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-14 18:58:20.023 UTC [82] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-14 18:58:22.991 UTC [57] WARNING:  autovacuum worker took too long to start; canceled
+2026-12-14 18:58:28.062 UTC [80] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-14 18:58:31.024 UTC [57] WARNING:  autovacuum worker took too long to start; canceled
+2026-12-14 18:58:48.879 UTC [286] FATAL:  terminating connection due to idle-in-transaction timeout

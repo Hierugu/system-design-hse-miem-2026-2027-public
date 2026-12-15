@@ -409,7 +409,10 @@ func (s *Service) payOrder(ctx context.Context, in api.PayOrderInput) (api.Order
 }
 
 func (s *Service) issueTickets(ctx context.Context, o domain.Order) error {
-	err := s.tickets.Issue(ctx, api.IssueRequest{OrderID: o.ID, EventID: o.EventID, UserID: o.UserID, SeatIDs: o.SeatIDs})
+	if len(o.SeatIDs) == 0 {
+		return fmt.Errorf("booking: у заказа %s нет мест", o.ID)
+	}
+	err := s.tickets.Issue(ctx, api.IssueRequest{FaceValueMinor: o.AmountMinor / int64(len(o.SeatIDs)), OrderID: o.ID, EventID: o.EventID, UserID: o.UserID, SeatIDs: o.SeatIDs})
 	if err != nil {
 		return fmt.Errorf("booking: выпуск билетов для заказа %s: %w", o.ID, err)
 	}

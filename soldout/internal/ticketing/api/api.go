@@ -19,7 +19,8 @@ type Ticket struct {
 	IssuedAt time.Time `json:"issued_at"`
 }
 
-// Service — чтение билетов по заказам (заказы пользователя отдаёт booking.api).
+// Service — чтение действующих билетов по владельцу или заказам.
 type Service interface {
+	ListByOwner(context.Context, uuid.UUID) ([]Ticket, error)
 	ListByOrders(ctx context.Context, orderIDs []uuid.UUID) ([]Ticket, error)
 }
