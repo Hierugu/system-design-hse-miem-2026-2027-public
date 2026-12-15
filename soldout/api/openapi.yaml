@@ -315,6 +315,8 @@ paths:
     delete:
       tags: [booking]
       summary: Отменить свой резерв
+      parameters:
+        - { name: reservation_id, in: query, required: true, schema: { type: string, format: uuid } }
       requestBody:
         required: true
         content:

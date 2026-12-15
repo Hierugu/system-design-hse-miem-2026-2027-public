@@ -151,6 +151,35 @@ func TestResaleEntryAndReservation(t *testing.T) {
 		}
 		t.Logf("2 запроса ждали один билет: проход HTTP %d, резерв HTTP %d", scan, reserve)
 	})
+	t.Run("устаревшая отмена", func(t *testing.T) {
+		f := offer(t)
+		svc := bookingpg.NewResale(pool, repo, time.Minute, fakePayment{})
+		first, err := svc.Reserve(ctx, f.ticket, f.listing, buyer)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cancelReservation := func(id uuid.UUID) int {
+			req := httptest.NewRequest("DELETE", f.path+"/reserve?reservation_id="+id.String(), strings.NewReader(buyerBody)).WithContext(ctx)
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			return w.Code
+		}
+		if code := cancelReservation(first.ID); code != 204 {
+			t.Fatalf("отмена первого резерва: %d", code)
+		}
+		second, err := svc.Reserve(ctx, f.ticket, f.listing, buyer)
+		if err != nil || first.ID == second.ID {
+			t.Fatalf("второй резерв: %+v %v", second, err)
+		}
+		code := cancelReservation(first.ID)
+		scan := request("POST", gate, f.scan)
+		if code != 409 || scan != 409 {
+			t.Fatalf("устаревшая отмена HTTP %d, проход HTTP %d; ожидались 409 и 409", code, scan)
+		}
+		if got, err := svc.Reserve(ctx, f.ticket, f.listing, buyer); err != nil || got.ID != second.ID {
+			t.Fatalf("потерян второй резерв: %+v %v", got, err)
+		}
+	})
 	t.Run("проход первым", func(t *testing.T) {
 		f := offer(t)
 		if request("POST", gate, f.scan) != 204 || request("POST", f.path+"/reserve", buyerBody) != 409 || request("POST", gate, f.scan) != 409 {
@@ -162,7 +191,14 @@ func TestResaleEntryAndReservation(t *testing.T) {
 		if request("POST", f.path+"/reserve", buyerBody) != 200 || request("POST", gate, f.scan) != 409 {
 			t.Fatal("резерв должен блокировать проход")
 		}
-		if request("DELETE", f.path+"/reserve", buyerBody) != 204 || request("POST", gate, f.scan) != 204 {
+		var current uuid.UUID
+		if err := pool.QueryRow(ctx, "SELECT reservation_id FROM resale_listings WHERE id=$1", f.listing).Scan(&current); err != nil {
+			t.Fatal(err)
+		}
+		if request("DELETE", f.path+"/reserve", buyerBody) != 400 {
+			t.Fatal("для отмены обязателен ID резерва")
+		}
+		if request("DELETE", f.path+"/reserve?reservation_id="+current.String(), buyerBody) != 204 || request("POST", gate, f.scan) != 204 {
 			t.Fatal("после отмены покупателем проход должен открыться")
 		}
 	})

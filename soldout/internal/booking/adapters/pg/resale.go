@@ -94,10 +94,10 @@ func (s *Resale) Reserve(ctx context.Context, ticketID, listingID, buyer uuid.UU
 	return res, err
 }
 
-func (s *Resale) CancelReservation(ctx context.Context, ticketID, listingID, buyer uuid.UUID) error {
+func (s *Resale) CancelReservation(ctx context.Context, ticketID, listingID, buyer, reservationID uuid.UUID) error {
 	return s.withTicket(ctx, ticketID, func(tx pgx.Tx, t api.ResaleTicket) error {
 		tag, err := tx.Exec(ctx, `/* booking.cancel_reservation */ UPDATE resale_listings SET buyer_id=NULL,reservation_id=NULL,reserved_until=NULL
-   WHERE id=$1 AND ticket_id=$2 AND buyer_id=$3 AND NOT paying AND NOT closed`, listingID, t.ID, buyer)
+   WHERE id=$1 AND ticket_id=$2 AND buyer_id=$3 AND reservation_id=$4 AND NOT paying AND NOT closed`, listingID, t.ID, buyer, reservationID)
 		if err == nil && tag.RowsAffected() == 0 {
 			return api.ErrResaleConflict
 		}

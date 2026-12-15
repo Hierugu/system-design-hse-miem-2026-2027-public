@@ -49,6 +49,6 @@ type ResaleService interface {
 	List(ctx context.Context, ticketID, listingID, sellerID uuid.UUID, priceMinor int64) error
 	Withdraw(ctx context.Context, ticketID, listingID, sellerID uuid.UUID) error
 	Reserve(ctx context.Context, ticketID, listingID, buyerID uuid.UUID) (Reservation, error)
-	CancelReservation(ctx context.Context, ticketID, listingID, buyerID uuid.UUID) error
+	CancelReservation(ctx context.Context, ticketID, listingID, buyerID, reservationID uuid.UUID) error
 	Admit(context.Context, string) error
 }

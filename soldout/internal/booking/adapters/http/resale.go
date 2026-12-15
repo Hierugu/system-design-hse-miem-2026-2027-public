@@ -68,7 +68,11 @@ func MountResale(r chi.Router, svc api.ResaleService) {
 		return nil
 	}))
 	r.Delete(path+"/reserve", listingHandler(false, func(w http.ResponseWriter, r *http.Request, t, l, u uuid.UUID, _ int64) error {
-		if err := svc.CancelReservation(r.Context(), t, l, u); err != nil {
+		id, err := uuid.Parse(r.URL.Query().Get("reservation_id"))
+		if err != nil || id == uuid.Nil {
+			return httpx.NewError(400, "bad_request", "нужен UUID отменяемого резерва")
+		}
+		if err := svc.CancelReservation(r.Context(), t, l, u, id); err != nil {
 			return err
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -126,7 +130,7 @@ func writeResaleError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, api.ErrResaleNotFound):
 		err = httpx.Wrap(404, "resale_not_found", err)
-	case errors.Is(err, api.ErrResaleConflict):
+	case errors.Is(err, api.ErrResaleConflict), errors.Is(err, api.ErrIdempotencyConflict):
 		err = httpx.Wrap(409, "resale_conflict", err)
 	case errors.Is(err, api.ErrResaleOwner):
 		err = httpx.Wrap(403, "resale_owner", err)
