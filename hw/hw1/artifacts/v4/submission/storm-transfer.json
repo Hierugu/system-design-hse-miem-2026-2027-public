@@ -1,0 +1,38 @@
+{
+  "image": "localhost/hw1transfer:after",
+  "project": "hw1submitbjtsautransfer",
+  "make_exit": 2,
+  "http_reqs": {
+    "count": 532598,
+    "rate": 3804.201321869145
+  },
+  "hold": {
+    "p(99)": 506.42315321999985,
+    "max": 684.102286,
+    "avg": 343.46908463851764,
+    "p(50)": 354.45587650000004,
+    "p(95)": 433.61279435,
+    "thresholds": {
+      "p(99)<500": true
+    }
+  },
+  "failed": {
+    "passes": 0,
+    "fails": 532598,
+    "thresholds": {
+      "rate<0.01": false
+    },
+    "value": 0
+  },
+  "http_5xx_by_route": [],
+  "seatmap": {
+    "avg": 1.168061492845325,
+    "p(50)": 0.701585,
+    "p(95)": 3.57634165,
+    "p(99)": 6.588313389999991,
+    "max": 69.252068,
+    "thresholds": {
+      "p(99)<200": false
+    }
+  }
+}

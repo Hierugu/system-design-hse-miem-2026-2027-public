@@ -1,0 +1,9 @@
+{
+  "project": "hw1pspcontrol",
+  "start_utc": "2026-12-14T18:54:13.734363+00:00",
+  "sample_count": 237,
+  "before": "1200|1200|0",
+  "slowest_ms": 327.356,
+  "trace_id": "9000251de2f04db608d4d803b92b04a5",
+  "image": "2df98d082e0d89f4e9d96414c7258152f874978a68328e70171525afa87a7ac0"
+}

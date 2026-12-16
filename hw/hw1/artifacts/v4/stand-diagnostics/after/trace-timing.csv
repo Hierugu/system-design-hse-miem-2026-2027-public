@@ -1,0 +1,6 @@
+trace_id,root_ms,psp_emulate_ms,acquire_sum_ms,commit_sum_ms,largest_other_span,largest_ms
+3e9de42d69cd974301d07b4fbed1cb90,308.386,300.642,0.023,1.256,booking.save_purchase,0.778
+9301f19136b4cc20006d1c667c609430,311.894,300.288,0.016,2.767,sql.commit,1.518
+cb6e5ae052b7e87dce33a359def1a9fc,314.071,300.492,0.025,3.115,sql.commit,1.339
+d96459ec5537f68de615411f7c2a6f67,315.023,300.971,0.019,2.928,sql.commit,1.588
+b9c742432410de6f7c8e62434d58c0f0,339.464,300.047,0.011,17.59,payment.insert,16.216

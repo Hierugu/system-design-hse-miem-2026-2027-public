@@ -1,0 +1,118 @@
+time="2026-12-14T18:58:33Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/e29cb5ea-f2e4-408b-991e-1c282ca6d18a/listings/2aa4fcde-9c6b-4cc0-a8fc-f35f75a6c873\": EOF"
+time="2026-12-14T18:58:33Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/2c72bd92-9495-4c48-845a-af37f9248866/listings/2b076e92-c52c-42a7-b472-89d6f212c941\": EOF"
+time="2026-12-14T18:58:33Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/9edb2bb3-a3f3-4b96-9c6a-a313ba912e25/listings/bfdd06d8-9e7c-4b86-b369-3220f0c07b8d\": EOF"
+time="2026-12-14T18:58:33Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/a5430d1f-5800-4626-96c6-9f4bc3ff18c9/listings/a6265f2e-5994-4575-b1af-8305412ea85f\": EOF"
+time="2026-12-14T18:58:34Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/a62c5d09-0a52-4eec-a3ea-b61f2121f811/listings/6188cae4-bbb1-4155-963a-03de2ed361c3\": EOF"
+time="2026-12-14T18:58:34Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/574ab7a1-c568-4531-bb32-110426f9c4e2/listings/6e292637-c0dd-4d2d-aa04-b7408ff36d4f\": EOF"
+time="2026-12-14T18:58:34Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/de4b3409-7958-45a8-9bbd-29bb5201407b/listings/1c72ce3b-6150-4e76-8682-63e31b980b2f\": EOF"
+time="2026-12-14T18:58:34Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/a1f6708a-0eaa-40f8-b894-2dbe2a7f8e9a/listings/7286ce90-00c8-420c-9edc-98a7cd8e7798\": EOF"
+time="2026-12-14T18:58:34Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/63f198c8-633a-444c-b998-21cb8460395c/listings/31bfa069-5110-41c6-b11b-e211fa346490\": EOF"
+time="2026-12-14T18:58:34Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/29dba272-9900-4054-bbf1-1c97a4bc0545/listings/2d5f97f3-def7-44e2-8a77-c497db5d8138\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/63c31fcf-48dc-4833-9c5c-df71c3077627/listings/0cd39d89-d398-40d3-b342-6040c3516dae\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/48e18f4e-33eb-440f-a743-1a4230369510/listings/31ea978f-ac1d-4ef6-bd92-27481aff4395\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/ec29578e-8b2a-4376-abd0-a685757fc82d/listings/5f67303b-6d14-4eb4-88a2-36a488dafaf5\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/0d2ad1bb-a4e6-4f7c-9128-ffbe76d2dcac/listings/b5fada1c-f822-445f-bae1-f7b42e1f8bff\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/aebb596a-d64c-4f90-a49d-56838074f6ac/listings/9307d921-5f23-407b-9826-7aa26d9b7119\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/1f78289f-8471-485d-8ae0-d7bb09c32106/listings/d488fedd-3a86-49bc-abc5-7548a6b12d3c\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/81cc90cb-fd90-4abd-9e12-cfe4886d8d84/listings/1d74a014-937d-45d3-a6cc-c38f47bfd9b0\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/ab4c04b5-e448-4335-9396-8baa8365b557/listings/adf3acd9-4129-4788-abec-5729a1b17a69\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/92208806-2238-4c42-901b-30e9b4fb4b87/listings/2b797798-083e-4335-9b98-8ebf49e0a3f1\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/db084950-0faa-47bd-8ea5-490524c6d925/listings/0e89f244-fec2-4f3d-91ed-16f5de53d803\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/dbbd8c0c-3f64-4f69-a982-370526683730/listings/807f0887-1566-4d5f-a99d-2493cfed83e7\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/975704a4-e868-4c17-8fa8-5f52b941e13b/listings/886070a2-ff04-4da1-bc75-5ef86c30b445\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/6d7515b1-cef4-4ba2-ace6-eeeb3a2b119f/listings/d2bc5ea7-d1d7-4da7-90f6-ad1e975b2cce\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/927e4c10-b40f-42c1-9d67-7ecdd8ace82f/listings/cc1b4924-ab80-4fdf-9929-5636e70ea05c\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/753182c9-690b-4f1b-bf39-c9e44920cb29/listings/3bd7cbb0-3aaf-479f-a4fe-cc9caf9f33fc\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/12c2bffd-3446-4b0d-87bc-feca5a2bbd78/listings/97b1d63a-48d4-410a-b6aa-63845d20d4ec\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/5a416e2a-9d7b-4ad9-97c2-fe1dca45520f/listings/fe0b7efc-7161-49fa-a8e5-3c5cdb0cbbce\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/e16aef43-e262-4d57-ae17-864d8cb96ad8/listings/8515135f-4cc6-48c7-bc4a-46adca6a2fb0\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/e9005e1c-0503-42f9-a560-4699e50a0863/listings/135b4979-8ea4-4214-8fd1-0df69427d9bb\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/194d6290-5554-4ecc-bf8f-cfd825e5cb25/listings/e88be4f8-c0f9-4b94-a2bf-912421bff181\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/c9da84fb-0fe4-42b1-b487-2489f08799e1/listings/62cb7c8c-bcdc-4431-9269-c6778826e7d6\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/cb2e1e63-9e4f-4e01-a277-206e0d8909d1/listings/8aa55cf4-fae4-4a97-aefb-4d5b8d62fffd\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/2a450a74-6866-445c-83e1-def42bb03fbf/listings/ef7c94af-1ccf-4972-9f10-a39d763377a2\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/6ecb9a2c-b16a-4815-9b21-e1bd6f3af5c5/listings/1efad377-3d0f-48d6-bdcd-5dd8fe3e6dce\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/34fcff42-6469-43ff-b7e0-8d481d004a55/listings/c8234e67-2e31-43a1-b0bc-b4c914e9563b\": EOF"
+time="2026-12-14T18:58:39Z" level=warning msg="Request Failed" error="Put \"http://soldout:8080/v1/tickets/df249030-04c6-47be-a346-beeffbf35a0e/listings/fab7101a-8fb3-4611-84f8-ce9a04912f45\": EOF"
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✗ 'rate==1' rate=97.76%
+
+    dropped_iterations
+    ✗ 'count==0' count=344
+
+    http_req_duration{name:list}
+    ✗ 'p(95)<=300' p(95)=20.49s
+
+    http_req_duration{name:pay}
+    ✓ 'p(95)<=2000' p(95)=898.69ms
+
+    http_req_duration{name:reserve}
+    ✓ 'p(95)<=300' p(95)=245.36ms
+
+    http_req_duration{name:tickets}
+    ✓ 'p(95)<=300' p(95)=33.81ms
+
+    http_reqs
+    ✗ 'count==4800' count=3094
+
+    v4_5xx
+    ✗ 'rate<0.001' rate=2.68%
+
+    v4_completed
+    ✗ 'count==1200' count=738
+
+    v4_started
+    ✗ 'count==1200' count=857
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 5319   44.209446/s
+    checks_succeeded...: 97.76% 5200 out of 5319
+    checks_failed......: 2.23%  119 out of 5319
+
+    ✗ list: HTTP 204
+      ↳  87% — ✓ 750 / ✗ 107
+    ✗ reserve: HTTP 200
+      ↳  99% — ✓ 749 / ✗ 1
+    ✓ резерв создан
+    ✗ pay: HTTP 200
+      ↳  98% — ✓ 738 / ✗ 11
+    ✓ передача завершена
+    ✓ tickets: HTTP 200
+    ✓ покупатель получил своё место с новым билетом
+
+    CUSTOM
+    v4_5xx.........................: 2.68%  83 out of 3094
+    v4_completed...................: 738    6.133967/s
+    v4_end_to_end..................: avg=1.08s    p(50)=340ms    p(95)=4.52s    p(99)=21.72s   max=34.29s  
+    v4_started.....................: 857    7.123049/s
+
+    HTTP
+    http_req_duration..............: avg=753.06ms p(50)=6.08ms   p(95)=3.63s    p(99)=21.27s   max=28.98s  
+      { expected_response:true }...: avg=259.73ms p(50)=5.76ms   p(95)=624.32ms p(99)=3.75s    max=22.18s  
+      { name:list }................: avg=2.25s    p(50)=6.27ms   p(95)=20.49s   p(99)=26.18s   max=28.98s  
+      { name:pay }.................: avg=474.76ms p(50)=325.54ms p(95)=898.69ms p(99)=5.83s    max=6.4s    
+      { name:reserve }.............: avg=50.48ms  p(50)=4.64ms   p(95)=245.36ms p(99)=430.52ms max=6.25s   
+      { name:tickets }.............: avg=6.69ms   p(50)=1.65ms   p(95)=33.81ms  p(99)=114.32ms max=121.93ms
+    http_req_failed................: 3.84%  119 out of 3094
+    http_reqs......................: 3094   25.716117/s
+
+    EXECUTION
+    dropped_iterations.............: 344    2.859193/s
+    iteration_duration.............: avg=2.77s    p(50)=344.02ms p(95)=21.41s   p(99)=26.34s   max=34.34s  
+    iterations.....................: 857    7.123049/s
+    vus............................: 3      min=3           max=54
+    vus_max........................: 57     min=32          max=57
+
+    NETWORK
+    data_received..................: 696 kB 5.8 kB/s
+    data_sent......................: 792 kB 6.6 kB/s
+
+
+
+time="2026-12-14T18:59:24Z" level=error msg="thresholds on metrics 'checks, dropped_iterations, http_req_duration{name:list}, http_reqs, v4_5xx, v4_completed, v4_started' have been crossed"

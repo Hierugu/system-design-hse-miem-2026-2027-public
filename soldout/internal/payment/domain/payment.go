@@ -11,6 +11,8 @@ import (
 
 // Payment — платёж.
 type Payment struct {
+	Resale         bool
+	AmountMinor    int64
 	ID             uuid.UUID
 	OrderID        uuid.UUID
 	Status         api.Status

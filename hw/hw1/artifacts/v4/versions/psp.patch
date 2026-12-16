@@ -1,0 +1,65 @@
+--- a/soldout/internal/ticketing/adapters/pg/resale.go
++++ b/soldout/internal/ticketing/adapters/pg/resale.go
+@@ -3,6 +3,7 @@
+ import (
+ 	"context"
+ 	"errors"
++	"github.com/nikolaysavelev/soldout/internal/ticketing/domain"
+ 	"time"
+ 
+ 	"github.com/google/uuid"
+@@ -10,7 +11,6 @@
+ 
+ 	"github.com/nikolaysavelev/soldout/internal/booking/api"
+ 	"github.com/nikolaysavelev/soldout/internal/platform/db"
+-	"github.com/nikolaysavelev/soldout/internal/ticketing/domain"
+ )
+ 
+ const lockFields = "SELECT id, owner_id, face_value_minor, transfer_limit, used_at IS NOT NULL, event_id, revoked_at IS NOT NULL, transfer_no FROM tickets"
+@@ -38,17 +38,14 @@
+ }
+ 
+ func (r *Repo) Transfer(ctx context.Context, tx db.DBTX, t api.ResaleTicket, buyer, purchase uuid.UUID) (uuid.UUID, error) {
+-	var issued uuid.UUID
+-	err := tx.QueryRow(ctx, `/* ticketing.transfer */
+-		WITH revoked AS (
+-			UPDATE tickets SET revoked_at = clock_timestamp()
+-			WHERE id = $1 AND revoked_at IS NULL AND used_at IS NULL AND transfer_no < transfer_limit
+-			RETURNING id, event_id, seat_id, face_value_minor, transfer_limit, transfer_no
+-		)
+-		INSERT INTO tickets (id, order_id, event_id, seat_id, code, issued_at, owner_id,
+-		                     face_value_minor, transfer_limit, transfer_no, previous_ticket_id)
+-		SELECT $2, $3, event_id, seat_id, $4, $5, $6, face_value_minor, transfer_limit, transfer_no + 1, id
+-		FROM revoked
+-		RETURNING id`, t.ID, uuid.New(), purchase, domain.NewCode(), time.Now(), buyer).Scan(&issued)
+-	return issued, err
++	var seat int64
++	err := tx.QueryRow(ctx, `/* ticketing.revoke */ UPDATE tickets SET revoked_at=clock_timestamp()
++ WHERE id=$1 AND revoked_at IS NULL AND used_at IS NULL AND transfer_no < transfer_limit RETURNING seat_id`, t.ID).Scan(&seat)
++	if err != nil {
++		return uuid.Nil, err
++	}
++	next := domain.NewTicket(purchase, t.EventID, seat, time.Now())
++	_, err = tx.Exec(ctx, `/* ticketing.transfer */ INSERT INTO tickets(id,order_id,event_id,seat_id,code,issued_at,owner_id,face_value_minor,transfer_limit,transfer_no,previous_ticket_id)
++ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, next.ID, purchase, t.EventID, seat, next.Code, next.IssuedAt, buyer, t.FaceValueMinor, t.TransferLimit, t.TransferNo+1, t.ID)
++	return next.ID, err
+ }
+--- a/soldout/internal/ticketing/domain/ticket.go
++++ b/soldout/internal/ticketing/domain/ticket.go
+@@ -25,14 +25,10 @@
+ 
+ // NewTicket выпускает билет с 16-символьным кодом (base32, 80 бит энтропии).
+ func NewTicket(orderID, eventID uuid.UUID, seatID int64, now time.Time) Ticket {
+-	return Ticket{ID: uuid.New(), OrderID: orderID, EventID: eventID, SeatID: seatID, Code: NewCode(), IssuedAt: now}
+-}
+-
+-// NewCode генерирует код входа при первичной выдаче и перепродаже.
+-func NewCode() string {
+ 	var b [10]byte
+ 	_, _ = rand.Read(b[:])
+-	return base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(b[:])
++	code := base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(b[:])
++	return Ticket{ID: uuid.New(), OrderID: orderID, EventID: eventID, SeatID: seatID, Code: code, IssuedAt: now}
+ }
+ 
+ // ToAPI — DTO.

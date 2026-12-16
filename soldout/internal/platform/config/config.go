@@ -11,35 +11,37 @@ import (
 
 // Config — все настройки процесса soldout.
 type Config struct {
-	HTTPAddr          string
-	DatabaseURL       string // пул приложения (с шага A — через PgBouncer)
-	DatabaseURLDirect string // прямое подключение к PostgreSQL: миграции и seed (сессионные advisory-lock golang-migrate)
-	ValkeyAddr        string
-	DBMaxConns        int32
-	DBMinConns        int32
-	DBMaxConnIdleTime time.Duration
-	DBAcquireTimeout  time.Duration // ожидание свободного соединения → 503 db_busy
-	HandlerTimeout    time.Duration // per-handler context.WithTimeout, меньше WriteTimeout сервера
-	ExpirerBatch      int
-	CacheInvalidate   bool          // шаг B: инвалидация кэша карты после commit подписчика (слом №1: false)
-	CacheTTL          time.Duration // страховка от потерянного события
-	EventbusWorkers   int
-	EventbusBuffer    int
-	HoldTTL           time.Duration
-	ExpirerInterval   time.Duration
-	AdmissionTTL      time.Duration
-	TicketPriceMinor  int64 // цена билета в копейках; в модели данных цен нет — известное упрощение L1
-	LogLevel          string
-	LogFormat         string
-	ShutdownTimeout   time.Duration
-	MigrateOnStart    bool
-	SeedOnStart       bool
-	SeedSeatsPerEvent int
-	OTelEndpoint      string  // OTEL_EXPORTER_OTLP_ENDPOINT (gRPC); пусто — трейсы не экспортируются
-	OTelSampleRatio   float64 // OTEL_TRACES_SAMPLER_ARG: доля корневых трейсов; на стенде 1.0, в проде 0.01–0.1
-	OTelNoisyRatio    float64 // OTEL_NOISY_SAMPLER_ARG: доля для hold, входа в очередь и карты зала (шторм)
-	Environment       string  // deployment.environment
-	OutboxDelete      bool    // OUTBOX_DELETE_AFTER_INSERT: true — CDC (строка удаляется в той же транзакции), false — polling (lite)
+	HTTPAddr           string
+	DatabaseURL        string // пул приложения (с шага A — через PgBouncer)
+	DatabaseURLDirect  string // прямое подключение к PostgreSQL: миграции и seed (сессионные advisory-lock golang-migrate)
+	ValkeyAddr         string
+	DBMaxConns         int32
+	DBMinConns         int32
+	DBMaxConnIdleTime  time.Duration
+	DBAcquireTimeout   time.Duration // ожидание свободного соединения → 503 db_busy
+	HandlerTimeout     time.Duration // per-handler context.WithTimeout, меньше WriteTimeout сервера
+	ExpirerBatch       int
+	CacheInvalidate    bool          // шаг B: инвалидация кэша карты после commit подписчика (слом №1: false)
+	CacheTTL           time.Duration // страховка от потерянного события
+	EventbusWorkers    int
+	EventbusBuffer     int
+	HoldTTL            time.Duration
+	ExpirerInterval    time.Duration
+	AdmissionTTL       time.Duration
+	ResaleMaxTransfers int64
+	ResaleHoldTTL      time.Duration
+	TicketPriceMinor   int64 // номинал нового билета в копейках
+	LogLevel           string
+	LogFormat          string
+	ShutdownTimeout    time.Duration
+	MigrateOnStart     bool
+	SeedOnStart        bool
+	SeedSeatsPerEvent  int
+	OTelEndpoint       string  // OTEL_EXPORTER_OTLP_ENDPOINT (gRPC); пусто — трейсы не экспортируются
+	OTelSampleRatio    float64 // OTEL_TRACES_SAMPLER_ARG: доля корневых трейсов; на стенде 1.0, в проде 0.01–0.1
+	OTelNoisyRatio     float64 // OTEL_NOISY_SAMPLER_ARG: доля для hold, входа в очередь и карты зала (шторм)
+	Environment        string  // deployment.environment
+	OutboxDelete       bool    // OUTBOX_DELETE_AFTER_INSERT: true — CDC (строка удаляется в той же транзакции), false — polling (lite)
 }
 
 // FromEnv собирает Config из окружения. Ошибка — только при непарсируемом значении.
@@ -96,6 +98,15 @@ func FromEnv() (Config, error) {
 	}
 	if c.TicketPriceMinor, err = int64Env("TICKET_PRICE_MINOR", 500000); err != nil {
 		return c, err
+	}
+	if c.ResaleMaxTransfers, err = int64Env("RESALE_MAX_TRANSFERS", 3); err != nil {
+		return c, err
+	}
+	if c.ResaleHoldTTL, err = durEnv("RESALE_HOLD_TTL", 5*time.Minute); err != nil {
+		return c, err
+	}
+	if c.ResaleHoldTTL < time.Microsecond || c.ResaleMaxTransfers < 0 || c.TicketPriceMinor <= 0 {
+		return c, fmt.Errorf("config: нужны положительные цена и срок резерва (от 1 мкс), лимит перепродаж ≥ 0")
 	}
 	if c.ShutdownTimeout, err = durEnv("SHUTDOWN_TIMEOUT", 10*time.Second); err != nil {
 		return c, err

@@ -22,7 +22,7 @@ type PSP interface {
 // Repository — таблица payments.
 type Repository interface {
 	Insert(ctx context.Context, p domain.Payment) error
-	GetByKey(ctx context.Context, key string) (domain.Payment, error)
+	GetByKey(ctx context.Context, key string, resale bool) (domain.Payment, error)
 	GetByOrder(ctx context.Context, orderID uuid.UUID) (domain.Payment, error)
 }
 
@@ -45,8 +45,8 @@ var (
 func (s *Service) Charge(ctx context.Context, req bookingapi.ChargeRequest) (_ bookingapi.ChargeResult, err error) {
 	ctx, span := otel.Start(ctx, "payment.Charge", otel.String("order.id", req.OrderID.String()), otel.Int64("payment.amount_minor", req.AmountMinor))
 	defer otel.End(span, &err)
-	if p, err := s.repo.GetByKey(ctx, req.IdempotencyKey); err == nil {
-		return toResult(p), nil
+	if p, err := s.repo.GetByKey(ctx, req.IdempotencyKey, req.Resale); err == nil {
+		return savedResult(p, req)
 	} else if !errors.Is(err, api.ErrNotFound) {
 		return bookingapi.ChargeResult{}, err
 	}
@@ -55,10 +55,11 @@ func (s *Service) Charge(ctx context.Context, req bookingapi.ChargeRequest) (_ b
 		return bookingapi.ChargeResult{}, err
 	}
 	p := domain.NewPayment(req.OrderID, req.IdempotencyKey, res, s.now())
+	p.Resale, p.AmountMinor = req.Resale, req.AmountMinor
 	if err := s.repo.Insert(ctx, p); err != nil {
 		if errors.Is(err, ErrDuplicateKey) { // гонка повторов: берём сохранённый
-			if p2, err2 := s.repo.GetByKey(ctx, req.IdempotencyKey); err2 == nil {
-				return toResult(p2), nil
+			if p2, err2 := s.repo.GetByKey(ctx, req.IdempotencyKey, req.Resale); err2 == nil {
+				return savedResult(p2, req)
 			}
 		}
 		return bookingapi.ChargeResult{}, err
@@ -76,6 +77,13 @@ func (s *Service) GetByOrder(ctx context.Context, orderID uuid.UUID) (api.Paymen
 		return api.Payment{}, err
 	}
 	return p.ToAPI(), nil
+}
+
+func savedResult(p domain.Payment, req bookingapi.ChargeRequest) (bookingapi.ChargeResult, error) {
+	if p.OrderID != req.OrderID || p.AmountMinor != req.AmountMinor || p.Resale != req.Resale {
+		return bookingapi.ChargeResult{}, bookingapi.ErrIdempotencyConflict
+	}
+	return toResult(p), nil
 }
 
 func toResult(p domain.Payment) bookingapi.ChargeResult {

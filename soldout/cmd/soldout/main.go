@@ -8,8 +8,10 @@ import (
 	"net"
 	"net/http"
 	"net/http/pprof"
+	"net/url"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -101,7 +103,14 @@ func run() error {
 	if cfg.MigrateOnStart {
 		// миграции и seed — напрямую в PostgreSQL: golang-migrate держит сессионный advisory-lock,
 		// который несовместим с transaction pooling PgBouncer
-		if err := db.Migrate(ctx, cfg.DatabaseURLDirect, logger); err != nil {
+		migrationURL, err := url.Parse(cfg.DatabaseURLDirect)
+		if err != nil {
+			return err
+		}
+		query := migrationURL.Query()
+		query.Set("soldout.resale_limit", strconv.FormatInt(cfg.ResaleMaxTransfers, 10))
+		migrationURL.RawQuery = query.Encode()
+		if err := db.Migrate(ctx, migrationURL.String(), logger); err != nil {
 			return err
 		}
 	}
@@ -140,7 +149,10 @@ func run() error {
 	queueSvc := queueapp.New(queuepg.New(pool), queuevalkey.New(vk), catalogSvc, cfg.AdmissionTTL, logger)
 	paymentSvc := paymentapp.New(paymentpsp.New(flags.PSPFailRate, flags.SlowPSP), paymentpg.New(pool))
 	// notification с занятия 4 — отдельный сервис cmd/notifier (событие OrderPaidEvent), в монолите его нет
-	ticketingSvc := ticketingapp.New(ticketingpg.New(pool), logger)
+	ticketRepo := ticketingpg.New(pool)
+	ticketingSvc := ticketingapp.New(ticketRepo, logger, cfg.ResaleMaxTransfers)
+	resalePSP := paymentpsp.NewDurable(pool, paymentpsp.New(flags.PSPFailRate, flags.SlowPSP))
+	resale := bookingpg.NewResale(pool, ticketRepo, cfg.ResaleHoldTTL, paymentapp.New(resalePSP, paymentpg.New(pool)))
 	bookingSvc := bookingapp.New(bookingStore, catalogSvc, queueSvc, paymentSvc, ticketingSvc,
 		bookingapp.Options{HoldTTL: cfg.HoldTTL, TicketPriceMinor: cfg.TicketPriceMinor, Faults: flags, Events: bus}, logger)
 
@@ -172,7 +184,8 @@ func run() error {
 		cataloghttp.New(catalogSvc).Mount(r)
 		queuehttp.New(queueSvc).Mount(r)
 		bookinghttp.New(bookingSvc).Mount(r)
-		ticketinghttp.New(ticketingSvc, bookingSvc).Mount(r)
+		bookinghttp.MountResale(r, resale)
+		ticketinghttp.New(ticketingSvc).Mount(r)
 	})
 
 	srv := &http.Server{
@@ -188,6 +201,7 @@ func run() error {
 	busCtx, stopBus := context.WithCancel(context.Background())
 	defer stopBus()
 	g.Go(func() error { bus.Run(busCtx); return nil })
+	g.Go(func() error { resale.RunRecovery(bgCtx, logger, flags.SlowPSP); return nil })
 	g.Go(func() error {
 		bookingapp.NewExpirer(bookingStore, bookingapp.ExpirerOptions{
 			Interval: cfg.ExpirerInterval, BatchSize: cfg.ExpirerBatch, Gauge: m.HoldsActive, Batches: m.ExpirerBatchSize,

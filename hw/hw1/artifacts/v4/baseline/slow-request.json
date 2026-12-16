@@ -1,0 +1,9 @@
+{
+  "time": "2026-12-14T17:53:43.64380253Z",
+  "method": "PUT",
+  "route": "/v1/tickets/{ticket}/listings/{listing}/payments/{reservation}",
+  "status": 200,
+  "duration_ms": 420.058,
+  "trace_id": "5b095faab86b403d37535fea5f72a7cf",
+  "span_id": "1de74a8c07eced17"
+}

@@ -3,6 +3,8 @@ package pg_test
 import (
 	"context"
 	"errors"
+	ticketpg "github.com/nikolaysavelev/soldout/internal/ticketing/adapters/pg"
+	ticketapp "github.com/nikolaysavelev/soldout/internal/ticketing/app"
 	"log/slog"
 	"sync"
 	"testing"
@@ -203,3 +205,67 @@ func (fakePayment) Charge(context.Context, api.ChargeRequest) (api.ChargeResult,
 type fakeTickets struct{}
 
 func (fakeTickets) Issue(context.Context, api.IssueRequest) error { return nil }
+
+func testSharedQuota(t *testing.T, ctx context.Context, pool *db.Pool) {
+	event := uuid.MustParse("10000000-0000-4000-8000-000000000001")
+	venue := uuid.MustParse("20000000-0000-4000-8000-000000000001")
+	repo := ticketpg.New(pool)
+	issuer := ticketapp.New(repo, slog.Default(), 3)
+	svc := app.New(bookingpg.New(pool), fakeCatalog{event, venue}, fakeQueue{}, fakePayment{}, issuer, app.Options{HoldTTL: time.Minute, TicketPriceMinor: 500000}, slog.Default())
+	buyer, seller := uuid.New(), uuid.New()
+	hold := func(user uuid.UUID, seat int64) (api.Hold, error) {
+		return svc.CreateHold(ctx, api.CreateHoldInput{EventID: event, SeatID: seat, UserID: user, AdmissionToken: "ok"})
+	}
+	buy := func(user uuid.UUID, seats ...int64) {
+		t.Helper()
+		var ids []uuid.UUID
+		for _, seat := range seats {
+			h, err := hold(user, seat)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ids = append(ids, h.ID)
+		}
+		o, _, err := svc.CreateOrder(ctx, api.CreateOrderInput{HoldIDs: ids, UserID: user, IdempotencyKey: uuid.NewString()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = svc.PayOrder(ctx, api.PayOrderInput{OrderID: o.ID}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	buy(buyer, 201, 202, 203)
+	buy(seller, 204)
+	tickets, err := issuer.ListByOwner(ctx, seller)
+	if err != nil || len(tickets) != 1 {
+		t.Fatalf("билет для продажи: %v %v", tickets, err)
+	}
+	id, listing := tickets[0].ID, uuid.New()
+	resale := bookingpg.NewResale(pool, repo, time.Minute, fakePayment{})
+	if err = resale.List(ctx, id, listing, seller, 450000); err != nil {
+		t.Fatal(err)
+	}
+	r, err := resale.Reserve(ctx, id, listing, buyer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := make(chan struct{})
+	results := make(chan error, 2)
+	go func() { <-start; _, e := hold(buyer, 205); results <- e }()
+	go func() { <-start; _, e := resale.Pay(ctx, id, listing, buyer, r.ID); results <- e }()
+	close(start)
+	var wins, conflicts int
+	for range 2 {
+		switch e := <-results; {
+		case e == nil:
+			wins++
+		case errors.Is(e, api.ErrHoldLimit):
+			conflicts++
+		default:
+			t.Fatal(e)
+		}
+	}
+	if wins != 1 || conflicts != 1 {
+		t.Fatalf("успешно %d, отклонено по лимиту %d", wins, conflicts)
+	}
+}

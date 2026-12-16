@@ -1,0 +1,67 @@
+{
+  "project": "hw1v4measure",
+  "profile": "lite",
+  "k6": "1.3.0",
+  "resources": {
+    "soldout": {
+      "image": "2df98d082e0d89f4e9d96414c7258152f874978a68328e70171525afa87a7ac0",
+      "nanoCPUs": 2000000000,
+      "quota": 200000,
+      "period": 100000,
+      "memory": 536870912
+    },
+    "postgres": {
+      "image": "277fbd52c5e8f58ddc845b523648ed35b99125aa3bb2613b5e6355b14f3e8070",
+      "nanoCPUs": 1000000000,
+      "quota": 100000,
+      "period": 100000,
+      "memory": 536870912
+    },
+    "pgbouncer": {
+      "image": "c6f5e419f2719938aeb9517f8bde424a78dce82bd4c00fc679888b0b15de04b9",
+      "nanoCPUs": 500000000,
+      "quota": 50000,
+      "period": 100000,
+      "memory": 0
+    },
+    "notifier": {
+      "image": "2df98d082e0d89f4e9d96414c7258152f874978a68328e70171525afa87a7ac0",
+      "nanoCPUs": 500000000,
+      "quota": 50000,
+      "period": 100000,
+      "memory": 134217728
+    },
+    "tempo": {
+      "image": "21ccac5dc2c9a2547d078a52a6544b695d25d0a0c1e703dda87e36c0c1388ad2",
+      "nanoCPUs": 500000000,
+      "quota": 50000,
+      "period": 100000,
+      "memory": 1610612736
+    },
+    "otel-collector": {
+      "image": "18f0da44c85002d9fd2d1da75171334e9ca842ae58a6a7494b6c969a18c5fc01",
+      "nanoCPUs": 500000000,
+      "quota": 50000,
+      "period": 100000,
+      "memory": 402653184
+    },
+    "valkey": {
+      "image": "a0bce53fc9b81b12537ef796ab25facd1eaede07fb4f9bf2bc1316d96eea7ba6",
+      "nanoCPUs": 500000000,
+      "quota": 50000,
+      "period": 100000,
+      "memory": 0
+    },
+    "mailgw": {
+      "image": "2df98d082e0d89f4e9d96414c7258152f874978a68328e70171525afa87a7ac0",
+      "nanoCPUs": 250000000,
+      "quota": 25000,
+      "period": 100000,
+      "memory": 67108864
+    }
+  },
+  "before": "1200|1200|0",
+  "start_utc": "2026-12-14T17:52:26.631212+00:00",
+  "end_utc": "2026-12-14T17:54:27.387706+00:00",
+  "k6_exit": 0
+}

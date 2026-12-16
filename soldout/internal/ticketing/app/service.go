@@ -17,6 +17,7 @@ import (
 
 // Repository — таблица tickets.
 type Repository interface {
+	ListByOwner(context.Context, uuid.UUID) ([]domain.Ticket, error)
 	// InsertIfAbsent вставляет билет, если на (order_id, seat_id) его ещё нет; возвращает true при вставке.
 	InsertIfAbsent(ctx context.Context, t domain.Ticket) (bool, error)
 	ListByOrders(ctx context.Context, orderIDs []uuid.UUID) ([]domain.Ticket, error)
@@ -25,14 +26,15 @@ type Repository interface {
 // Service — реализация bookingapi.TicketIssuer и api.Service. С занятия 4 ticketing не знает о notification:
 // письмо уходит из события OrderPaid (outbox → Kafka → notifier).
 type Service struct {
-	repo   Repository
-	logger *slog.Logger
-	now    func() time.Time
+	transferLimit int64
+	repo          Repository
+	logger        *slog.Logger
+	now           func() time.Time
 }
 
 // New собирает сервис.
-func New(repo Repository, logger *slog.Logger) *Service {
-	return &Service{repo: repo, logger: logger, now: time.Now}
+func New(repo Repository, logger *slog.Logger, transferLimit int64) *Service {
+	return &Service{transferLimit: transferLimit, repo: repo, logger: logger, now: time.Now}
 }
 
 var (
@@ -49,6 +51,7 @@ func (s *Service) Issue(ctx context.Context, req bookingapi.IssueRequest) (err e
 	}
 	for _, seatID := range req.SeatIDs {
 		t := domain.NewTicket(req.OrderID, req.EventID, seatID, s.now())
+		t.OwnerID, t.FaceValueMinor, t.TransferLimit = req.UserID, req.FaceValueMinor, s.transferLimit
 		if _, err := s.repo.InsertIfAbsent(ctx, t); err != nil {
 			return err
 		}
@@ -61,7 +64,14 @@ func (s *Service) ListByOrders(ctx context.Context, orderIDs []uuid.UUID) ([]api
 	if len(orderIDs) == 0 {
 		return []api.Ticket{}, nil
 	}
-	tickets, err := s.repo.ListByOrders(ctx, orderIDs)
+	return ticketDTOs(s.repo.ListByOrders(ctx, orderIDs))
+}
+
+func (s *Service) ListByOwner(ctx context.Context, user uuid.UUID) ([]api.Ticket, error) {
+	return ticketDTOs(s.repo.ListByOwner(ctx, user))
+}
+
+func ticketDTOs(tickets []domain.Ticket, err error) ([]api.Ticket, error) {
 	if err != nil {
 		return nil, err
 	}

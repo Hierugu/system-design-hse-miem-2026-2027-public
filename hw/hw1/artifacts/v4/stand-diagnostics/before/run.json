@@ -1,0 +1,15 @@
+{
+  "start": "2026-12-14T21:55:31.517994+00:00",
+  "end": "2026-12-14T21:57:32.358288+00:00",
+  "images": {
+    "soldout": "0dbd54670d7927c46c885ab9c308606ed163e0b86e9127fb95426f04b7296d73",
+    "postgres": "277fbd52c5e8f58ddc845b523648ed35b99125aa3bb2613b5e6355b14f3e8070",
+    "pgbouncer": "c6f5e419f2719938aeb9517f8bde424a78dce82bd4c00fc679888b0b15de04b9",
+    "valkey": "a0bce53fc9b81b12537ef796ab25facd1eaede07fb4f9bf2bc1316d96eea7ba6",
+    "mailgw": "d6c459bf52b1a513871951e76be94c5bbdcc7a9758c82356124eb7fa6826b32a",
+    "notifier": "d6c459bf52b1a513871951e76be94c5bbdcc7a9758c82356124eb7fa6826b32a",
+    "tempo": "21ccac5dc2c9a2547d078a52a6544b695d25d0a0c1e703dda87e36c0c1388ad2",
+    "otel-collector": "18f0da44c85002d9fd2d1da75171334e9ca842ae58a6a7494b6c969a18c5fc01"
+  },
+  "exit_code": 0
+}

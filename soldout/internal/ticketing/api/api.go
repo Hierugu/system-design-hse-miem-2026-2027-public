@@ -11,15 +11,17 @@ import (
 
 // Ticket — билет.
 type Ticket struct {
-	ID       uuid.UUID `json:"id"`
-	OrderID  uuid.UUID `json:"order_id"`
-	EventID  uuid.UUID `json:"event_id"`
-	SeatID   int64     `json:"seat_id"`
-	Code     string    `json:"code"`
-	IssuedAt time.Time `json:"issued_at"`
+	ResalePurchaseID *uuid.UUID `json:"resale_purchase_id,omitempty"`
+	ID               uuid.UUID  `json:"id"`
+	OrderID          uuid.UUID  `json:"order_id"`
+	EventID          uuid.UUID  `json:"event_id"`
+	SeatID           int64      `json:"seat_id"`
+	Code             string     `json:"code"`
+	IssuedAt         time.Time  `json:"issued_at"`
 }
 
-// Service — чтение билетов по заказам (заказы пользователя отдаёт booking.api).
+// Service — чтение действующих билетов по владельцу или заказам.
 type Service interface {
+	ListByOwner(context.Context, uuid.UUID) ([]Ticket, error)
 	ListByOrders(ctx context.Context, orderIDs []uuid.UUID) ([]Ticket, error)
 }

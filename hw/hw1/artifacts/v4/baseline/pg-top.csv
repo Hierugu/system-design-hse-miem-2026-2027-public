@@ -1,0 +1,14 @@
+calls,total_ms,mean_ms,rows,query
+4800,198.325,0.0413,4800,"/* ticketing.lock_id */ SELECT id, owner_id, face_value_minor, transfer_limit, used_at IS NOT NULL, event_id, revoked_at IS NOT NULL, transfer_no FROM tickets WHERE id=$1 FOR UPDATE"
+1200,129.044,0.1075,1200,"/* booking.save_purchase */ INSERT INTO resale_purchases(id,listing_id,event_id,seller_id,buyer_id,price_minor,status,retry_at)
+   VALUES($1,$2,$3,$4,$5,$6,$7,now()+interval $8)"
+1200,110.914,0.0924,1200,"/* booking.list_ticket */ INSERT INTO resale_listings(id,ticket_id,price_minor)
+   VALUES($1,$2,$3) ON CONFLICT DO NOTHING"
+1200,104.068,0.0867,1200,"/* ticketing.transfer */ INSERT INTO tickets(id,order_id,event_id,seat_id,code,issued_at,owner_id,face_value_minor,transfer_limit,transfer_no,previous_ticket_id)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)"
+1200,101.829,0.0849,1200,"/* booking.reserve_listing */ WITH at AS (SELECT clock_timestamp() AS ts)
+   UPDATE resale_listings SET buyer_id=$3, reservation_id=CASE WHEN reserved_until > at.ts THEN reservation_id ELSE gen_random_uuid() END, reserved_until=CASE WHEN reserved_until > at.ts THEN reserved_until
+    ELSE at.ts + $4::bigint * interval $5 END FROM at
+   WHERE id=$1 AND ticket_id=$2 AND NOT closed
+    AND NOT paying AND (buyer_id IS NULL OR buyer_id=$3 OR reserved_until<=at.ts)
+   RETURNING reservation_id, reserved_until"
