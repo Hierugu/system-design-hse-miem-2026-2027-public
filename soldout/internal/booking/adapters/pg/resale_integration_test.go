@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -26,12 +27,13 @@ import (
 	"github.com/nikolaysavelev/soldout/migrations"
 )
 
-func TestResaleEntryAndReservation(t *testing.T) {
+func newResaleTestDB(t *testing.T) (context.Context, string, *db.Pool) {
+	t.Helper()
 	if testing.Short() {
 		t.Skip("интеграционный тест с PostgreSQL")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-	defer cancel()
+	t.Cleanup(cancel)
 	pgc, err := tcpostgres.Run(ctx, "postgres:17-alpine", tcpostgres.WithDatabase("soldout"), tcpostgres.WithUsername("soldout"), tcpostgres.WithPassword("soldout"),
 		testcontainers.WithWaitStrategy(wait.ForLog("database system is ready to accept connections").WithOccurrence(2)))
 	if err != nil {
@@ -48,8 +50,13 @@ func TestResaleEntryAndReservation(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
+	return ctx, url, pool
+}
+
+func TestResaleEntryAndReservation(t *testing.T) {
+	ctx, url, pool := newResaleTestDB(t)
 	legacy := makeLegacyTicket(t, ctx, url, pool)
-	if err = db.Migrate(ctx, url+"&soldout.resale_limit=7", nil); err != nil {
+	if err := db.Migrate(ctx, url+"&soldout.resale_limit=7", nil); err != nil {
 		t.Fatal(err)
 	}
 	t.Run("восстановление до списания", func(t *testing.T) { testRecoveryBeforeDebit(t, ctx, pool) })
@@ -259,7 +266,7 @@ func TestResaleEntryAndReservation(t *testing.T) {
 
 type legacyTicket struct{ id, owner, order, purchase, replacement uuid.UUID }
 
-func migrateBefore(t *testing.T, ctx context.Context, url, firstExcluded string) {
+func migrateLegacyBefore(t *testing.T, ctx context.Context, url, firstExcluded string) {
 	t.Helper()
 	previous := fstest.MapFS{}
 	files, err := fs.Glob(migrations.FS, "*.sql")
@@ -270,7 +277,21 @@ func migrateBefore(t *testing.T, ctx context.Context, url, firstExcluded string)
 		if name >= firstExcluded {
 			continue
 		}
+		if strings.HasPrefix(name, "0022_") || strings.HasPrefix(name, "0023_") {
+			continue
+		}
 		data, err := migrations.FS.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		previous[name] = &fstest.MapFile{Data: data}
+	}
+	// Оригинальные up-файлы из 7e08c45, до устранения конфликта с main.
+	for _, name := range []string{"0022_resale.up.sql", "0023_resale_payments.up.sql"} {
+		if name >= firstExcluded {
+			continue
+		}
+		data, err := os.ReadFile("testdata/v4/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -284,7 +305,7 @@ func migrateBefore(t *testing.T, ctx context.Context, url, firstExcluded string)
 // Первичные билеты создаются в схеме lesson-5, перепродажа второго места — в схеме 0023.
 func makeLegacyTicket(t *testing.T, ctx context.Context, url string, pool *db.Pool) legacyTicket {
 	t.Helper()
-	migrateBefore(t, ctx, url, "0022")
+	migrateLegacyBefore(t, ctx, url, "0022")
 	if err := db.Seed(ctx, pool, 3000, nil); err != nil {
 		t.Fatal(err)
 	}
@@ -304,7 +325,7 @@ func makeLegacyTicket(t *testing.T, ctx context.Context, url string, pool *db.Po
 	if _, err := pool.Exec(ctx, `INSERT INTO tickets(id,order_id,event_id,seat_id,code) VALUES ($1,$2,$3,1,'legacy-1'),(gen_random_uuid(),$2,$3,2,'legacy-2')`, ticket, orderID, event); err != nil {
 		t.Fatal(err)
 	}
-	migrateBefore(t, ctx, url+"&soldout.resale_limit=7", "0024")
+	migrateLegacyBefore(t, ctx, url+"&soldout.resale_limit=7", "0024")
 	exec := func(query string, args ...any) {
 		t.Helper()
 		if _, err := pool.Exec(ctx, query, args...); err != nil {
